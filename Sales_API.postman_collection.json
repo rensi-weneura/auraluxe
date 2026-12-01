@@ -1,0 +1,2683 @@
+{
+  "info": {
+    "_postman_id": "76da8250-3094-4279-a761-ec84f46c7e3c",
+    "name": "Aura Luxe - Sales REST API",
+    "description": "Postman collection generated from Sales_API_Documentation.docx (Odoo 19 sales_api).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "https://your-odoo-domain.com",
+      "type": "string"
+    },
+    {
+      "key": "session_id",
+      "value": "QG6yoB_-cz6IycuXvKOE0ljTVjWKGiW0Y4BhG0n33JJn-jZiwRMqJ74xODvE39knjeAQRmhJJm6xh6tpoZJu",
+      "type": "string"
+    },
+    {
+      "key": "db",
+      "value": "aura_erp",
+      "type": "string"
+    },
+    {
+      "key": "company_id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "order_id",
+      "value": "45",
+      "type": "string"
+    },
+    {
+      "key": "line_id",
+      "value": "101",
+      "type": "string"
+    },
+    {
+      "key": "product_id",
+      "value": "12",
+      "type": "string"
+    },
+    {
+      "key": "partner_id",
+      "value": "14",
+      "type": "string"
+    },
+    {
+      "key": "activity_id",
+      "value": "7",
+      "type": "string"
+    },
+    {
+      "key": "attachment_id",
+      "value": "55",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Auth & Profile",
+      "item": [
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Odoo-Database",
+                "value": "{{db}}",
+                "type": "text"
+              },
+              {
+                "key": "ngrok-skip-browser-warning",
+                "value": "true",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sales/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sales",
+                "login"
+              ]
+            },
+            "description": "Authenticate user and store session_id, db, and company_id.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"login\": \"admins\",\n  \"password\": \"your_password\",\n  \"db\": \"{{db}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res && res.status === 'success' && res.data) {",
+                  "    if (res.data.session_id) pm.collectionVariables.set('session_id', res.data.session_id);",
+                  "    if (res.data.db) pm.collectionVariables.set('db', res.data.db);",
+                  "    if (res.data.company_id) pm.collectionVariables.set('company_id', String(res.data.company_id));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Session-Id",
+                "value": "{{session_id}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Odoo-Database",
+                "value": "{{db}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Company-Id",
+                "value": "{{company_id}}",
+                "type": "text"
+              },
+              {
+                "key": "ngrok-skip-browser-warning",
+                "value": "true",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sales/logout",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sales",
+                "logout"
+              ]
+            },
+            "description": "Destroy the current Odoo session."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Session-Id",
+                "value": "{{session_id}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Odoo-Database",
+                "value": "{{db}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Company-Id",
+                "value": "{{company_id}}",
+                "type": "text"
+              },
+              {
+                "key": "ngrok-skip-browser-warning",
+                "value": "true",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sales/profile",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sales",
+                "profile"
+              ]
+            },
+            "description": "Fetch current authenticated user profile and allowed companies."
+          },
+          "response": []
+        },
+        {
+          "name": "Switch Company",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Session-Id",
+                "value": "{{session_id}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Odoo-Database",
+                "value": "{{db}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Company-Id",
+                "value": "{{company_id}}",
+                "type": "text"
+              },
+              {
+                "key": "ngrok-skip-browser-warning",
+                "value": "true",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sales/switch_company",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sales",
+                "switch_company"
+              ]
+            },
+            "description": "Switch active company in session.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"company_id\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "2. Dashboard",
+      "item": [
+        {
+          "name": "Get Dashboard",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Session-Id",
+                "value": "{{session_id}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Odoo-Database",
+                "value": "{{db}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Company-Id",
+                "value": "{{company_id}}",
+                "type": "text"
+              },
+              {
+                "key": "ngrok-skip-browser-warning",
+                "value": "true",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sales/dashboard",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sales",
+                "dashboard"
+              ]
+            },
+            "description": "Fetch sales KPIs, recent 5 orders, and top 5 products."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "3. Quotations & Sales Orders",
+      "item": [
+        {
+          "name": "List Orders",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Session-Id",
+                "value": "{{session_id}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Odoo-Database",
+                "value": "{{db}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Company-Id",
+                "value": "{{company_id}}",
+                "type": "text"
+              },
+              {
+                "key": "ngrok-skip-browser-warning",
+                "value": "true",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sales/orders?page=1&limit=20",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sales",
+                "orders"
+              ],
+              "query": [
+                {
+                  "key": "state",
+                  "value": "all",
+                  "disabled": true
+                },
+                {
+                  "key": "invoice_status",
+                  "value": "to invoice",
+                  "disabled": true
+                },
+                {
+                  "key": "partner_id",
+                  "value": "{{partner_id}}",
+                  "disabled": true
+                },
+                {
+                  "key": "user_id",
+                  "value": "6",
+                  "disabled": true
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "date_filter",
+                  "value": "This Month",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "List, search, filter, and paginate quotations and sales orders."
+          },
+          "response": []
+        },
+        {
+          "name": "List Grouped Orders",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Session-Id",
+                "value": "{{session_id}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Odoo-Database",
+                "value": "{{db}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Company-Id",
+                "value": "{{company_id}}",
+                "type": "text"
+              },
+              {
+                "key": "ngrok-skip-browser-warning",
+                "value": "true",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sales/orders/grouped?group_by=state",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sales",
+                "orders",
+                "grouped"
+              ],
+              "query": [
+                {
+                  "key": "group_by",
+                  "value": "state"
+                }
+              ]
+            },
+            "description": "Group orders by state, user_id, partner_id, or invoice_status."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Order Details",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Session-Id",
+                "value": "{{session_id}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Odoo-Database",
+                "value": "{{db}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Company-Id",
+                "value": "{{company_id}}",
+                "type": "text"
+              },
+              {
+                "key": "ngrok-skip-browser-warning",
+                "value": "true",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sales/orders/{{order_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sales",
+                "orders",
+                "{{order_id}}"
+              ]
+            },
+            "description": "Fetch full sales order details and order lines."
+          },
+          "response": []
+        },
+        {
+          "name": "Download Order PDF",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Session-Id",
+                "value": "{{session_id}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Odoo-Database",
+                "value": "{{db}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Company-Id",
+                "value": "{{company_id}}",
+                "type": "text"
+              },
+              {
+                "key": "ngrok-skip-browser-warning",
+                "value": "true",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sales/orders/{{order_id}}/pdf",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sales",
+                "orders",
+                "{{order_id}}",
+                "pdf"
+              ]
+            },
+            "description": "Download QWeb PDF report for the order."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Session-Id",
+                "value": "{{session_id}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Odoo-Database",
+                "value": "{{db}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Company-Id",
+                "value": "{{company_id}}",
+                "type": "text"
+              },
+              {
+                "key": "ngrok-skip-browser-warning",
+                "value": "true",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sales/orders",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sales",
+                "orders"
+              ]
+            },
+            "description": "Create a new quotation (sale.order).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"partner_id\": 14,\n  \"company_id\": 1,\n  \"client_order_ref\": \"PO-1234\",\n  \"note\": \"Deliver before noon\",\n  \"order_lines\": [\n    {\n      \"product_id\": 12,\n      \"name\": \"Office Chair\",\n      \"product_uom_qty\": 2,\n      \"price_unit\": 500.0,\n      \"discount\": 0.0,\n      \"product_uom_id\": 1,\n      \"tax_ids\": [\n        1\n      ]\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Order",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "X-Session-Id",
+                "value": "{{session_id}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Odoo-Database",
+                "value": "{{db}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Company-Id",
+                "value": "{{company_id}}",
+                "type": "text"
+              },
+              {
+                "key": "ngrok-skip-browser-warning",
+                "value": "true",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sales/orders/{{order_id}}/update",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sales",
+                "orders",
+                "{{order_id}}",
+                "update"
+              ]
+            },
+            "description": "Update order fields and synchronize order lines.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": \"Updated delivery instructions\",\n  \"order_lines\": [\n    {\n      \"product_id\": 12,\n      \"product_uom_qty\": 3,\n      \"price_unit\": 500.0\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Confirm Order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Session-Id",
+                "value": "{{session_id}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Odoo-Database",
+                "value": "{{db}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Company-Id",
+                "value": "{{company_id}}",
+                "type": "text"
+              },
+              {
+                "key": "ngrok-skip-browser-warning",
+                "value": "true",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sales/orders/{{order_id}}/confirm",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sales",
+                "orders",
+                "{{order_id}}",
+                "confirm"
+              ]
+            },
+            "description": "Confirm quotation into a sales order."
+          },
+          "response": []
+        },
+        {
+          "name": "Cancel Order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Session-Id",
+                "value": "{{session_id}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Odoo-Database",
+                "value": "{{db}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Company-Id",
+                "value": "{{company_id}}",
+                "type": "text"
+              },
+              {
+                "key": "ngrok-skip-browser-warning",
+                "value": "true",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sales/orders/{{order_id}}/cancel",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sales",
+                "orders",
+                "{{order_id}}",
+                "cancel"
+              ]
+            },
+            "description": "Cancel the sales order."
+          },
+          "response": []
+        },
+        {
+          "name": "Reset Order to Draft",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Session-Id",
+                "value": "{{session_id}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Odoo-Database",
+                "value": "{{db}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Company-Id",
+                "value": "{{company_id}}",
+                "type": "text"
+              },
+              {
+                "key": "ngrok-skip-browser-warning",
+                "value": "true",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sales/orders/{{order_id}}/draft",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sales",
+                "orders",
+                "{{order_id}}",
+                "draft"
+              ]
+            },
+            "description": "Reset cancelled/confirmed order back to draft."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Order",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-Session-Id",
+                "value": "{{session_id}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Odoo-Database",
+                "value": "{{db}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Company-Id",
+                "value": "{{company_id}}",
+                "type": "text"
+              },
+              {
+                "key": "ngrok-skip-browser-warning",
+                "value": "true",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sales/orders/{{order_id}}/delete",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sales",
+                "orders",
+                "{{order_id}}",
+                "delete"
+              ]
+            },
+            "description": "Delete a sales order."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "4. Order Lines",
+      "item": [
+        {
+          "name": "Add Order Line",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Session-Id",
+                "value": "{{session_id}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Odoo-Database",
+                "value": "{{db}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Company-Id",
+                "value": "{{company_id}}",
+                "type": "text"
+              },
+              {
+                "key": "ngrok-skip-browser-warning",
+                "value": "true",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sales/orders/{{order_id}}/lines",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sales",
+                "orders",
+                "{{order_id}}",
+                "lines"
+              ]
+            },
+            "description": "Append a single line to an existing order.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"product_id\": 12,\n  \"product_uom_qty\": 3,\n  \"price_unit\": 450.0,\n  \"discount\": 0.0,\n  \"name\": \"Custom description\",\n  \"product_uom_id\": 1,\n  \"tax_ids\": [\n    1\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Order Line",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "X-Session-Id",
+                "value": "{{session_id}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Odoo-Database",
+                "value": "{{db}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Company-Id",
+                "value": "{{company_id}}",
+                "type": "text"
+              },
+              {
+                "key": "ngrok-skip-browser-warning",
+                "value": "true",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sales/order_lines/{{line_id}}/update",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sales",
+                "order_lines",
+                "{{line_id}}",
+                "update"
+              ]
+            },
+            "description": "Update an existing order line.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"product_uom_qty\": 5,\n  \"price_unit\": 450.0,\n  \"discount\": 5.0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Order Line",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-Session-Id",
+                "value": "{{session_id}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Odoo-Database",
+                "value": "{{db}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Company-Id",
+                "value": "{{company_id}}",
+                "type": "text"
+              },
+              {
+                "key": "ngrok-skip-browser-warning",
+                "value": "true",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sales/order_lines/{{line_id}}/delete",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sales",
+                "order_lines",
+                "{{line_id}}",
+                "delete"
+              ]
+            },
+            "description": "Delete an order line."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "5. Products & Catalog",
+      "item": [
+        {
+          "name": "List Products",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Session-Id",
+                "value": "{{session_id}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Odoo-Database",
+                "value": "{{db}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Company-Id",
+                "value": "{{company_id}}",
+                "type": "text"
+              },
+              {
+                "key": "ngrok-skip-browser-warning",
+                "value": "true",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sales/products?page=1&limit=20",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sales",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "categ_id",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "type",
+                  "value": "consu",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "List active products filtered by company, search, category, and type."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Product Details",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Session-Id",
+                "value": "{{session_id}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Odoo-Database",
+                "value": "{{db}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Company-Id",
+                "value": "{{company_id}}",
+                "type": "text"
+              },
+              {
+                "key": "ngrok-skip-browser-warning",
+                "value": "true",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sales/products/{{product_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sales",
+                "products",
+                "{{product_id}}"
+              ]
+            },
+            "description": "Fetch detailed product info, variants, and allowed UoMs."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Product",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Session-Id",
+                "value": "{{session_id}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Odoo-Database",
+                "value": "{{db}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Company-Id",
+                "value": "{{company_id}}",
+                "type": "text"
+              },
+              {
+                "key": "ngrok-skip-browser-warning",
+                "value": "true",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sales/products",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sales",
+                "products"
+              ]
+            },
+            "description": "Create a new product.template.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Standing Desk\",\n  \"default_code\": \"DESK-001\",\n  \"barcode\": \"987654321\",\n  \"type\": \"consu\",\n  \"list_price\": 750.0,\n  \"standard_price\": 450.0,\n  \"categ_id\": 5,\n  \"uom_id\": 1,\n  \"company_id\": 1,\n  \"description\": \"Adjustable height desk\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Product",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "X-Session-Id",
+                "value": "{{session_id}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Odoo-Database",
+                "value": "{{db}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Company-Id",
+                "value": "{{company_id}}",
+                "type": "text"
+              },
+              {
+                "key": "ngrok-skip-browser-warning",
+                "value": "true",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sales/products/{{product_id}}/update",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sales",
+                "products",
+                "{{product_id}}",
+                "update"
+              ]
+            },
+            "description": "Update a product template.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"list_price\": 799.0,\n  \"description\": \"Updated description\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Product",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-Session-Id",
+                "value": "{{session_id}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Odoo-Database",
+                "value": "{{db}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Company-Id",
+                "value": "{{company_id}}",
+                "type": "text"
+              },
+              {
+                "key": "ngrok-skip-browser-warning",
+                "value": "true",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sales/products/{{product_id}}/delete",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sales",
+                "products",
+                "{{product_id}}",
+                "delete"
+              ]
+            },
+            "description": "Delete a product template if not referenced."
+          },
+          "response": []
+        },
+        {
+          "name": "List Product Types",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Session-Id",
+                "value": "{{session_id}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Odoo-Database",
+                "value": "{{db}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Company-Id",
+                "value": "{{company_id}}",
+                "type": "text"
+              },
+              {
+                "key": "ngrok-skip-browser-warning",
+                "value": "true",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sales/product_types",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sales",
+                "product_types"
+              ]
+            },
+            "description": "List available product types."
+          },
+          "response": []
+        },
+        {
+          "name": "List Product Categories",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Session-Id",
+                "value": "{{session_id}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Odoo-Database",
+                "value": "{{db}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Company-Id",
+                "value": "{{company_id}}",
+                "type": "text"
+              },
+              {
+                "key": "ngrok-skip-browser-warning",
+                "value": "true",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sales/product_categories",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sales",
+                "product_categories"
+              ]
+            },
+            "description": "List all product categories."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "6. Customers & Contacts",
+      "item": [
+        {
+          "name": "List Customers",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Session-Id",
+                "value": "{{session_id}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Odoo-Database",
+                "value": "{{db}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Company-Id",
+                "value": "{{company_id}}",
+                "type": "text"
+              },
+              {
+                "key": "ngrok-skip-browser-warning",
+                "value": "true",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sales/customers?page=1&limit=20",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sales",
+                "customers"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "List active customers scoped by company and user access."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Customer Details",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Session-Id",
+                "value": "{{session_id}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Odoo-Database",
+                "value": "{{db}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Company-Id",
+                "value": "{{company_id}}",
+                "type": "text"
+              },
+              {
+                "key": "ngrok-skip-browser-warning",
+                "value": "true",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sales/customers/{{partner_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sales",
+                "customers",
+                "{{partner_id}}"
+              ]
+            },
+            "description": "Fetch full customer details and child contacts."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Customer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Session-Id",
+                "value": "{{session_id}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Odoo-Database",
+                "value": "{{db}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Company-Id",
+                "value": "{{company_id}}",
+                "type": "text"
+              },
+              {
+                "key": "ngrok-skip-browser-warning",
+                "value": "true",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sales/customers",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sales",
+                "customers"
+              ]
+            },
+            "description": "Create a new customer (res.partner).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Acme Corp\",\n  \"is_company\": true,\n  \"email\": \"hello@acme.com\",\n  \"phone\": \"+1 555-0101\",\n  \"street\": \"123 Market St\",\n  \"city\": \"San Francisco\",\n  \"company_id\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Customer",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "X-Session-Id",
+                "value": "{{session_id}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Odoo-Database",
+                "value": "{{db}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Company-Id",
+                "value": "{{company_id}}",
+                "type": "text"
+              },
+              {
+                "key": "ngrok-skip-browser-warning",
+                "value": "true",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sales/customers/{{partner_id}}/update",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sales",
+                "customers",
+                "{{partner_id}}",
+                "update"
+              ]
+            },
+            "description": "Update customer fields.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"+1 555-0199\",\n  \"comment\": \"VIP customer\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Customer",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-Session-Id",
+                "value": "{{session_id}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Odoo-Database",
+                "value": "{{db}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Company-Id",
+                "value": "{{company_id}}",
+                "type": "text"
+              },
+              {
+                "key": "ngrok-skip-browser-warning",
+                "value": "true",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sales/customers/{{partner_id}}/delete",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sales",
+                "customers",
+                "{{partner_id}}",
+                "delete"
+              ]
+            },
+            "description": "Delete customer if not referenced."
+          },
+          "response": []
+        },
+        {
+          "name": "List Customer Contacts",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Session-Id",
+                "value": "{{session_id}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Odoo-Database",
+                "value": "{{db}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Company-Id",
+                "value": "{{company_id}}",
+                "type": "text"
+              },
+              {
+                "key": "ngrok-skip-browser-warning",
+                "value": "true",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sales/customers/{{partner_id}}/contacts",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sales",
+                "customers",
+                "{{partner_id}}",
+                "contacts"
+              ]
+            },
+            "description": "List child contacts of a customer."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Customer Contact",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Session-Id",
+                "value": "{{session_id}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Odoo-Database",
+                "value": "{{db}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Company-Id",
+                "value": "{{company_id}}",
+                "type": "text"
+              },
+              {
+                "key": "ngrok-skip-browser-warning",
+                "value": "true",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sales/customers/{{partner_id}}/contacts",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sales",
+                "customers",
+                "{{partner_id}}",
+                "contacts"
+              ]
+            },
+            "description": "Create a child contact under a customer.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Jane Doe\",\n  \"email\": \"jane@acme.com\",\n  \"phone\": \"+1 555-0105\",\n  \"type\": \"contact\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "7. Activities",
+      "item": [
+        {
+          "name": "List Activities",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Session-Id",
+                "value": "{{session_id}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Odoo-Database",
+                "value": "{{db}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Company-Id",
+                "value": "{{company_id}}",
+                "type": "text"
+              },
+              {
+                "key": "ngrok-skip-browser-warning",
+                "value": "true",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sales/activities",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sales",
+                "activities"
+              ],
+              "query": [
+                {
+                  "key": "res_model",
+                  "value": "sale.order",
+                  "disabled": true
+                },
+                {
+                  "key": "scope",
+                  "value": "today",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "List mail.activity records assigned to current user."
+          },
+          "response": []
+        },
+        {
+          "name": "Schedule Activity",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Session-Id",
+                "value": "{{session_id}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Odoo-Database",
+                "value": "{{db}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Company-Id",
+                "value": "{{company_id}}",
+                "type": "text"
+              },
+              {
+                "key": "ngrok-skip-browser-warning",
+                "value": "true",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sales/activities",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sales",
+                "activities"
+              ]
+            },
+            "description": "Schedule a new activity.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"res_model\": \"sale.order\",\n  \"res_id\": 45,\n  \"activity_type_id\": 4,\n  \"summary\": \"Follow up call\",\n  \"note\": \"Check approval status\",\n  \"date_deadline\": \"2026-12-05\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Mark Activity Done",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Session-Id",
+                "value": "{{session_id}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Odoo-Database",
+                "value": "{{db}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Company-Id",
+                "value": "{{company_id}}",
+                "type": "text"
+              },
+              {
+                "key": "ngrok-skip-browser-warning",
+                "value": "true",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sales/activities/{{activity_id}}/done",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sales",
+                "activities",
+                "{{activity_id}}",
+                "done"
+              ]
+            },
+            "description": "Mark an activity as completed.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"feedback\": \"Client approved quotation.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "8. Chatter & Attachments",
+      "item": [
+        {
+          "name": "List Order Messages",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Session-Id",
+                "value": "{{session_id}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Odoo-Database",
+                "value": "{{db}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Company-Id",
+                "value": "{{company_id}}",
+                "type": "text"
+              },
+              {
+                "key": "ngrok-skip-browser-warning",
+                "value": "true",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sales/orders/{{order_id}}/messages",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sales",
+                "orders",
+                "{{order_id}}",
+                "messages"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Fetch chatter audit history, comments, and notes for an order."
+          },
+          "response": []
+        },
+        {
+          "name": "Post Order Message",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Session-Id",
+                "value": "{{session_id}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Odoo-Database",
+                "value": "{{db}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Company-Id",
+                "value": "{{company_id}}",
+                "type": "text"
+              },
+              {
+                "key": "ngrok-skip-browser-warning",
+                "value": "true",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sales/orders/{{order_id}}/messages",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sales",
+                "orders",
+                "{{order_id}}",
+                "messages"
+              ]
+            },
+            "description": "Post a comment or internal note on an order.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"body\": \"Sent updated proposal to customer\",\n  \"is_internal_note\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List Order Attachments",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Session-Id",
+                "value": "{{session_id}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Odoo-Database",
+                "value": "{{db}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Company-Id",
+                "value": "{{company_id}}",
+                "type": "text"
+              },
+              {
+                "key": "ngrok-skip-browser-warning",
+                "value": "true",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sales/orders/{{order_id}}/attachments",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sales",
+                "orders",
+                "{{order_id}}",
+                "attachments"
+              ]
+            },
+            "description": "List attachments on a sales order."
+          },
+          "response": []
+        },
+        {
+          "name": "Upload Order Attachment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Session-Id",
+                "value": "{{session_id}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Odoo-Database",
+                "value": "{{db}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Company-Id",
+                "value": "{{company_id}}",
+                "type": "text"
+              },
+              {
+                "key": "ngrok-skip-browser-warning",
+                "value": "true",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sales/orders/{{order_id}}/attachments",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sales",
+                "orders",
+                "{{order_id}}",
+                "attachments"
+              ]
+            },
+            "description": "Upload a base64 file attachment to a sales order.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"filename\": \"contract.pdf\",\n  \"file_data\": \"<base64_or_data_uri>\",\n  \"mimetype\": \"application/pdf\",\n  \"post_to_chatter\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "View Attachment Inline",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Session-Id",
+                "value": "{{session_id}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Odoo-Database",
+                "value": "{{db}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Company-Id",
+                "value": "{{company_id}}",
+                "type": "text"
+              },
+              {
+                "key": "ngrok-skip-browser-warning",
+                "value": "true",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sales/attachments/{{attachment_id}}/content",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sales",
+                "attachments",
+                "{{attachment_id}}",
+                "content"
+              ]
+            },
+            "description": "Stream attachment inline."
+          },
+          "response": []
+        },
+        {
+          "name": "Download Attachment",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Session-Id",
+                "value": "{{session_id}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Odoo-Database",
+                "value": "{{db}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Company-Id",
+                "value": "{{company_id}}",
+                "type": "text"
+              },
+              {
+                "key": "ngrok-skip-browser-warning",
+                "value": "true",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sales/attachments/{{attachment_id}}/download",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sales",
+                "attachments",
+                "{{attachment_id}}",
+                "download"
+              ]
+            },
+            "description": "Download attachment as file."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Record Image",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Session-Id",
+                "value": "{{session_id}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Odoo-Database",
+                "value": "{{db}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Company-Id",
+                "value": "{{company_id}}",
+                "type": "text"
+              },
+              {
+                "key": "ngrok-skip-browser-warning",
+                "value": "true",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sales/image/product.template/{{product_id}}/image_128",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sales",
+                "image",
+                "product.template",
+                "{{product_id}}",
+                "image_128"
+              ]
+            },
+            "description": "Stream binary image for an Odoo model/record."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "9. Metadata & Lookups",
+      "item": [
+        {
+          "name": "Payment Terms",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Session-Id",
+                "value": "{{session_id}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Odoo-Database",
+                "value": "{{db}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Company-Id",
+                "value": "{{company_id}}",
+                "type": "text"
+              },
+              {
+                "key": "ngrok-skip-browser-warning",
+                "value": "true",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sales/payment_terms",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sales",
+                "payment_terms"
+              ]
+            },
+            "description": "List payment terms for active company."
+          },
+          "response": []
+        },
+        {
+          "name": "Quotation Templates",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Session-Id",
+                "value": "{{session_id}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Odoo-Database",
+                "value": "{{db}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Company-Id",
+                "value": "{{company_id}}",
+                "type": "text"
+              },
+              {
+                "key": "ngrok-skip-browser-warning",
+                "value": "true",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sales/quotation_templates",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sales",
+                "quotation_templates"
+              ]
+            },
+            "description": "List quotation templates."
+          },
+          "response": []
+        },
+        {
+          "name": "Taxes",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Session-Id",
+                "value": "{{session_id}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Odoo-Database",
+                "value": "{{db}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Company-Id",
+                "value": "{{company_id}}",
+                "type": "text"
+              },
+              {
+                "key": "ngrok-skip-browser-warning",
+                "value": "true",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sales/taxes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sales",
+                "taxes"
+              ],
+              "query": [
+                {
+                  "key": "company_id",
+                  "value": "{{company_id}}",
+                  "disabled": true
+                },
+                {
+                  "key": "type_tax_use",
+                  "value": "sale",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "List sales taxes."
+          },
+          "response": []
+        },
+        {
+          "name": "Units of Measure (UoMs)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Session-Id",
+                "value": "{{session_id}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Odoo-Database",
+                "value": "{{db}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Company-Id",
+                "value": "{{company_id}}",
+                "type": "text"
+              },
+              {
+                "key": "ngrok-skip-browser-warning",
+                "value": "true",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sales/uoms",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sales",
+                "uoms"
+              ]
+            },
+            "description": "List units of measure."
+          },
+          "response": []
+        },
+        {
+          "name": "Pricelists",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Session-Id",
+                "value": "{{session_id}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Odoo-Database",
+                "value": "{{db}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Company-Id",
+                "value": "{{company_id}}",
+                "type": "text"
+              },
+              {
+                "key": "ngrok-skip-browser-warning",
+                "value": "true",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sales/pricelists",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sales",
+                "pricelists"
+              ]
+            },
+            "description": "List pricelists."
+          },
+          "response": []
+        },
+        {
+          "name": "Salespersons",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Session-Id",
+                "value": "{{session_id}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Odoo-Database",
+                "value": "{{db}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Company-Id",
+                "value": "{{company_id}}",
+                "type": "text"
+              },
+              {
+                "key": "ngrok-skip-browser-warning",
+                "value": "true",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sales/salespersons",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sales",
+                "salespersons"
+              ]
+            },
+            "description": "List active internal salespersons."
+          },
+          "response": []
+        },
+        {
+          "name": "Sales Teams",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Session-Id",
+                "value": "{{session_id}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Odoo-Database",
+                "value": "{{db}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Company-Id",
+                "value": "{{company_id}}",
+                "type": "text"
+              },
+              {
+                "key": "ngrok-skip-browser-warning",
+                "value": "true",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sales/sales_teams",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sales",
+                "sales_teams"
+              ]
+            },
+            "description": "List sales teams."
+          },
+          "response": []
+        },
+        {
+          "name": "Currencies",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Session-Id",
+                "value": "{{session_id}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Odoo-Database",
+                "value": "{{db}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Company-Id",
+                "value": "{{company_id}}",
+                "type": "text"
+              },
+              {
+                "key": "ngrok-skip-browser-warning",
+                "value": "true",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sales/currencies",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sales",
+                "currencies"
+              ]
+            },
+            "description": "List currencies."
+          },
+          "response": []
+        },
+        {
+          "name": "Companies",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Session-Id",
+                "value": "{{session_id}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Odoo-Database",
+                "value": "{{db}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Company-Id",
+                "value": "{{company_id}}",
+                "type": "text"
+              },
+              {
+                "key": "ngrok-skip-browser-warning",
+                "value": "true",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sales/companies",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sales",
+                "companies"
+              ]
+            },
+            "description": "List companies."
+          },
+          "response": []
+        },
+        {
+          "name": "Countries",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Session-Id",
+                "value": "{{session_id}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Odoo-Database",
+                "value": "{{db}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Company-Id",
+                "value": "{{company_id}}",
+                "type": "text"
+              },
+              {
+                "key": "ngrok-skip-browser-warning",
+                "value": "true",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sales/countries",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sales",
+                "countries"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "India",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "List/search countries."
+          },
+          "response": []
+        },
+        {
+          "name": "States",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Session-Id",
+                "value": "{{session_id}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Odoo-Database",
+                "value": "{{db}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Company-Id",
+                "value": "{{company_id}}",
+                "type": "text"
+              },
+              {
+                "key": "ngrok-skip-browser-warning",
+                "value": "true",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sales/states",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sales",
+                "states"
+              ],
+              "query": [
+                {
+                  "key": "country_id",
+                  "value": "104",
+                  "disabled": true
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "List/search states by country."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
