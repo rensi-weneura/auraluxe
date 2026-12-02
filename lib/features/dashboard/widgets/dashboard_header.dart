@@ -2,103 +2,75 @@ import 'package:material_ui/material_ui.dart';
 
 /// Top header and greeting section for the dashboard screen.
 class DashboardHeader extends StatelessWidget {
-  const DashboardHeader({super.key});
+  const DashboardHeader({
+    super.key,
+    this.userName,
+    this.companyName,
+  });
 
-  static const Color _darkText = Color(0xFF202B36);
+  final String? userName;
+  final String? companyName;
+
+  static const Color _darkText = Color(0xFF334155);
   static const Color _mutedText = Color(0xFF64748B);
-  static const Color _teal = Color(0xFF087F8C);
-  static const Color _lightTeal = Color(0xFFE6F4F5);
 
   @override
   Widget build(BuildContext context) {
+    final displayName = (userName != null && userName!.trim().isNotEmpty)
+        ? userName!.trim()
+        : 'Rensi';
+    final subtitle = (companyName != null && companyName!.trim().isNotEmpty)
+        ? companyName!.trim()
+        : 'ERP';
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           children: [
-            const Icon(
-              Icons.spa_outlined,
-              color: _teal,
-              size: 28,
+            Image.asset(
+              'assets/images/aura_company_logo.png',
+              width: 44,
+              height: 40,
+              fit: BoxFit.contain,
             ),
             const SizedBox(width: 10),
-            const Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Aura Luxe',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
-                    color: _darkText,
-                    height: 1.1,
-                  ),
-                ),
-                SizedBox(height: 2),
-                Text(
-                  'ERP',
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w500,
-                    letterSpacing: 1.2,
-                    color: _mutedText,
-                  ),
-                ),
-              ],
-            ),
-            const Spacer(),
-            Stack(
-              clipBehavior: Clip.none,
-              children: [
-                IconButton(
-                  onPressed: () {},
-                  icon: const Icon(
-                    Icons.notifications_none_rounded,
-                    color: _darkText,
-                    size: 24,
-                  ),
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(
-                    minWidth: 36,
-                    minHeight: 36,
-                  ),
-                ),
-                Positioned(
-                  right: 7,
-                  top: 7,
-                  child: Container(
-                    width: 8,
-                    height: 8,
-                    decoration: const BoxDecoration(
-                      color: _teal,
-                      shape: BoxShape.circle,
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Aura Luxe',
+                    style: TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w600,
+                      color: _darkText,
+                      height: 1.1,
                     ),
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(width: 8),
-            Container(
-              width: 36,
-              height: 36,
-              decoration: const BoxDecoration(
-                color: _lightTeal,
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(
-                Icons.person_rounded,
-                color: _teal,
-                size: 20,
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w500,
+                      letterSpacing: 1.1,
+                      color: _mutedText,
+                    ),
+                  ),
+                ],
               ),
             ),
           ],
         ),
         const SizedBox(height: 20),
-        const Text(
-          'Good morning, Rensi',
-          style: TextStyle(
-            fontSize: 22,
-            fontWeight: FontWeight.w700,
+        Text(
+          'Good morning, $displayName',
+          style: const TextStyle(
+            fontSize: 21,
+            fontWeight: FontWeight.w600,
             color: _darkText,
           ),
         ),
@@ -107,6 +79,7 @@ class DashboardHeader extends StatelessWidget {
           "Here's your business overview",
           style: TextStyle(
             fontSize: 14,
+            fontWeight: FontWeight.w400,
             color: _mutedText,
           ),
         ),

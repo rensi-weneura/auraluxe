@@ -1,32 +1,154 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/network/api_exceptions.dart';
+import 'data/dashboard_repository.dart';
+import 'models/dashboard_models.dart';
 import 'widgets/dashboard_header.dart';
 import 'widgets/recent_orders_list.dart';
 import 'widgets/summary_cards.dart';
 
-/// Main dashboard screen displaying business overview and KPIs.
-class DashboardScreen extends StatelessWidget {
-  const DashboardScreen({super.key});
+/// Main dashboard screen displaying live business overview and KPIs.
+class DashboardScreen extends StatefulWidget {
+  const DashboardScreen({
+    super.key,
+    this.repository,
+  });
 
+  final DashboardRepository? repository;
+
+  @override
+  State<DashboardScreen> createState() => _DashboardScreenState();
+}
+
+class _DashboardScreenState extends State<DashboardScreen> {
   static const Color _backgroundColor = Color(0xFFF5F7F8);
+  static const Color _teal = Color(0xFF087F8C);
+  static const Color _darkText = Color(0xFF202B36);
+  static const Color _mutedText = Color(0xFF64748B);
+
+  late final DashboardRepository _repository;
+
+  DashboardData? _data;
+  bool _isLoading = true;
+  String? _errorMessage;
+
+  @override
+  void initState() {
+    super.initState();
+    _repository = widget.repository ?? DashboardRepository();
+    _loadDashboard();
+  }
+
+  Future<void> _loadDashboard() async {
+    if (_data == null) {
+      setState(() {
+        _isLoading = true;
+        _errorMessage = null;
+      });
+    }
+
+    try {
+      final result = await _repository.fetchDashboard();
+      if (!mounted) return;
+      setState(() {
+        _data = result;
+        _isLoading = false;
+        _errorMessage = null;
+      });
+    } on ApiException catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _isLoading = false;
+        _errorMessage = error.message;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _isLoading = false;
+        _errorMessage = 'Unable to load dashboard data. Please try again.';
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
+    return Scaffold(
       backgroundColor: _backgroundColor,
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: EdgeInsets.all(16),
+        child: _buildBody(),
+      ),
+    );
+  }
+
+  Widget _buildBody() {
+    if (_isLoading && _data == null) {
+      return const Center(
+        child: CircularProgressIndicator(color: _teal),
+      );
+    }
+
+    if (_errorMessage != null && _data == null) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
             children: [
-              DashboardHeader(),
-              SizedBox(height: 20),
-              SummaryCards(),
-              SizedBox(height: 20),
-              RecentOrdersList(),
+              const Icon(
+                Icons.cloud_off_rounded,
+                size: 48,
+                color: _mutedText,
+              ),
+              const SizedBox(height: 12),
+              Text(
+                _errorMessage!,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w500,
+                  color: _darkText,
+                ),
+              ),
+              const SizedBox(height: 16),
+              ElevatedButton(
+                onPressed: _loadDashboard,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: _teal,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                child: const Text('Retry'),
+              ),
             ],
           ),
+        ),
+      );
+    }
+
+    final data = _data!;
+    return RefreshIndicator(
+      color: _teal,
+      onRefresh: _loadDashboard,
+      child: SingleChildScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            DashboardHeader(
+              userName: _repository.activeUserName,
+              companyName: data.companyName,
+            ),
+            const SizedBox(height: 20),
+            SummaryCards(data: data),
+            const SizedBox(height: 20),
+            RecentOrdersList(
+              orders: data.recentOrders,
+              currencySymbol: data.currencySymbol,
+            ),
+          ],
         ),
       ),
     );

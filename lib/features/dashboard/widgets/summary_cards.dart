@@ -1,46 +1,52 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../data/dashboard_dummy_data.dart';
+import '../models/dashboard_models.dart';
 
-/// 2x2 grid of KPI summary cards for the dashboard.
+/// 2x2 grid of live KPI summary cards for the dashboard.
 class SummaryCards extends StatelessWidget {
-  const SummaryCards({super.key});
+  const SummaryCards({
+    super.key,
+    required this.data,
+  });
 
-  static const Color _darkText = Color(0xFF202B36);
+  final DashboardData data;
+
+  static const Color _darkText = Color(0xFF334155);
   static const Color _mutedText = Color(0xFF64748B);
   static const Color _teal = Color(0xFF087F8C);
   static const Color _lightTeal = Color(0xFFE6F4F5);
 
   @override
   Widget build(BuildContext context) {
-    const summary = DashboardDummyData.summary;
-
     final items = [
       _SummaryCardItem(
         label: 'Total Sales',
-        value: _formatIndianCurrency(summary.totalSales),
+        value: _formatCurrency(
+          data.salesOrdersAmount.round(),
+          data.currencySymbol,
+        ),
         icon: Icons.bar_chart_rounded,
         iconColor: _teal,
         iconBackground: _lightTeal,
       ),
       _SummaryCardItem(
-        label: 'Total Orders',
-        value: summary.totalOrders.toString(),
-        icon: Icons.shopping_cart_outlined,
+        label: 'Win Rate',
+        value: '${_formatWinRate(data.winRate)}%',
+        icon: Icons.trending_up_rounded,
         iconColor: _teal,
         iconBackground: _lightTeal,
       ),
       _SummaryCardItem(
-        label: 'Pending Orders',
-        value: summary.pendingOrders.toString(),
-        icon: Icons.assignment_outlined,
+        label: 'To Invoice',
+        value: data.toInvoiceCount.toString(),
+        icon: Icons.receipt_long_outlined,
         iconColor: const Color(0xFFD9822B),
         iconBackground: const Color(0xFFFDF3E7),
       ),
       _SummaryCardItem(
-        label: 'Total Products',
-        value: summary.totalProducts.toString(),
-        icon: Icons.inventory_2_outlined,
+        label: 'Open Quotations',
+        value: data.quotationsCount.toString(),
+        icon: Icons.description_outlined,
         iconColor: const Color(0xFF4A6580),
         iconBackground: const Color(0xFFEDF1F7),
       ),
@@ -69,10 +75,16 @@ class SummaryCards extends StatelessWidget {
     );
   }
 
-  static String _formatIndianCurrency(int amount) {
+  static String _formatWinRate(double winRate) {
+    return winRate == winRate.roundToDouble()
+        ? winRate.toInt().toString()
+        : winRate.toStringAsFixed(1);
+  }
+
+  static String _formatCurrency(int amount, String symbol) {
     final digits = amount.toString();
     if (digits.length <= 3) {
-      return '₹$digits';
+      return '$symbol$digits';
     }
     final lastThree = digits.substring(digits.length - 3);
     final rest = digits.substring(0, digits.length - 3);
@@ -84,7 +96,7 @@ class SummaryCards extends StatelessWidget {
         buffer.write(',');
       }
     }
-    return '₹$buffer,$lastThree';
+    return '$symbol$buffer,$lastThree';
   }
 }
 
@@ -160,8 +172,8 @@ class _SummaryCard extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w700,
+                  fontSize: 19,
+                  fontWeight: FontWeight.w600,
                   color: SummaryCards._darkText,
                 ),
               ),

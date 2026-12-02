@@ -1,35 +1,6 @@
-/// Product model matching the Sales API schema.
-class Product {
-  const Product({
-    required this.id,
-    required this.templateId,
-    required this.name,
-    required this.defaultCode,
-    required this.categName,
-    required this.listPrice,
-    required this.qtyAvailable,
-    required this.description,
-    this.image128,
-  });
+import '../models/product_models.dart';
 
-  final int id;
-  final int templateId;
-  final String name;
-  final String defaultCode;
-  final String categName;
-  final double listPrice;
-  final double qtyAvailable;
-  final String description;
-  final String? image128;
-
-  String get stockStatus {
-    if (qtyAvailable > 10) return 'In Stock';
-    if (qtyAvailable >= 1) return 'Low Stock';
-    return 'Out of Stock';
-  }
-}
-
-/// Static dummy data for the Products feature.
+/// Static dummy data for preview use only (used by `products_preview.dart`).
 class ProductsDummyData {
   const ProductsDummyData._();
 
@@ -49,8 +20,6 @@ class ProductsDummyData {
       categName: 'All / Saleable / Perfumes',
       listPrice: 3499,
       qtyAvailable: 28,
-      description:
-          'Rich smoky agarwood blended with warm amber and cardamom for long-lasting evening wear.',
     ),
     Product(
       id: 102,
@@ -60,8 +29,6 @@ class ProductsDummyData {
       categName: 'All / Saleable / Perfumes',
       listPrice: 1850,
       qtyAvailable: 7,
-      description:
-          'Light floral body and hair mist infused with Damask rose water and soft white musk.',
     ),
     Product(
       id: 103,
@@ -71,8 +38,6 @@ class ProductsDummyData {
       categName: 'All / Saleable / Perfumes',
       listPrice: 2799,
       qtyAvailable: 0,
-      description:
-          'Crisp bergamot and mandarin top notes balanced by a smooth golden amber base.',
     ),
     Product(
       id: 104,
@@ -82,8 +47,6 @@ class ProductsDummyData {
       categName: 'All / Saleable / Skincare',
       listPrice: 1499,
       qtyAvailable: 42,
-      description:
-          'Lightweight overnight brightening serum formulated with Kashmiri saffron and niacinamide.',
     ),
     Product(
       id: 105,
@@ -93,8 +56,6 @@ class ProductsDummyData {
       categName: 'All / Saleable / Skincare',
       listPrice: 1199,
       qtyAvailable: 5,
-      description:
-          'Ceramide-rich daily moisturizer that locks in hydration and soothes sensitive skin.',
     ),
     Product(
       id: 106,
@@ -104,8 +65,6 @@ class ProductsDummyData {
       categName: 'All / Saleable / Skincare',
       listPrice: 899,
       qtyAvailable: 19,
-      description:
-          'Gentle kaolin clay and green tea gel cleanser that removes impurities without drying.',
     ),
     Product(
       id: 107,
@@ -115,8 +74,6 @@ class ProductsDummyData {
       categName: 'All / Saleable / Accessories',
       listPrice: 599,
       qtyAvailable: 64,
-      description:
-          'Refillable 10ml pocket perfume atomizer with a leak-proof anodized aluminum shell.',
     ),
     Product(
       id: 108,
@@ -126,8 +83,6 @@ class ProductsDummyData {
       categName: 'All / Saleable / Accessories',
       listPrice: 450,
       qtyAvailable: 0,
-      description:
-          'Rigid magnetic-closure presentation box finished with satin ribbon and protective insert.',
     ),
   ];
 }

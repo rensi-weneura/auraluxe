@@ -1,0 +1,157 @@
+================================================================================
+AURA LUXE - LOGIN API FLOW & DASHBOARD API GUIDE
+================================================================================
+
+--------------------------------------------------------------------------------
+PART 1: HOW THE LOGIN API WORKS (CURRENT IMPLEMENTATION)
+--------------------------------------------------------------------------------
+
+1. ENTRY POINT & NAVIGATION (lib/main.dart)
+   - MyApp sets MaterialApp.home to LoginScreen inside a Builder.
+   - When LoginScreen succeeds, it calls onLoginSuccess(session), which runs:
+       Navigator.of(context).pushReplacement(
+         MaterialPageRoute(builder: (_) => const MainShell()),
+       );
+
+2. UI & FORM SUBMISSION (lib/features/auth/login_screen.dart)
+   - LoginScreen initializes:
+       - _authService = AuthRepository(apiClient: ApiClient(), storageService: SecureStorageService())
+       - Controllers: _serverUrlController, _databaseController, _usernameController, _passwordController
+       - Defaults from ApiEndpoints:
+           defaultBaseUrl  = 'https://bonehead-onboard-washer.ngrok-free.dev'
+           defaultDatabase = 'aura_erp'
+   - When the user taps Sign In (_submitLogin):
+       1. Validates form fields (_validateServerUrl, _validateRequired).
+       2. Sets _isLoading = true.
+       3. Calls _authService.login(AuthCredentials(...)).
+
+3. REPOSITORY & API CALL (lib/features/auth/data/auth_repository.dart)
+   - AuthRepository.login(credentials):
+       1. Normalizes serverUrl (trims trailing '/') and updates _apiClient.updateBaseUrl(normalizedUrl).
+       2. Clears any old auth context: _apiClient.clearAuthContext().
+       3. Calls:
+            _apiClient.post(
+              ApiEndpoints.login,          // '/api/sales/login'
+              requireAuth: false,
+              overrideDatabase: database,
+              body: {
+                'login': username,
+                'password': credentials.password,
+                'db': database,            // included if non-empty
+              },
+            )
+       4. Parses the response 'data' map into AuthSession.fromLoginResponse(...).
+       5. Verifies session.sessionToken is non-empty (throws AuthException otherwise).
+       6. Applies session to ApiClient (_applySessionToClient):
+            _apiClient.setAuthContext(ApiAuthContext(
+              baseUrl: session.serverUrl,
+              sessionId: session.sessionToken,
+              database: session.database,
+              companyId: session.companyId,
+              userId: session.userId,
+              userName: session.displayName,
+            ));
+       7. Saves session to secure storage: await _storageService.saveSession(session).
+       8. Returns AuthSession to LoginScreen.
+
+4. HTTP CLIENT & HEADERS (lib/core/network/api_client.dart)
+   - ApiClient.buildHeaders() automatically attaches:
+       Accept: application/json
+       Content-Type: application/json
+       ngrok-skip-browser-warning: true
+       X-Odoo-Database: <database>
+   - After setAuthContext(...) is called, every subsequent request also attaches:
+       X-Session-Id: <sessionToken>
+       X-Company-Id: <companyId>
+   - ApiClient parses the standard envelope:
+       { "status": "success" | "error", "message": "...", "data": ... }
+     and throws ApiException on non-2xx HTTP status or "status": "error".
+
+5. SECURE STORAGE (lib/core/storage/secure_storage_service.dart)
+   - SecureStorageService stores the serialized AuthSession JSON under key:
+       'aura_luxe_auth_session'
+   - Also saves server URL ('aura_luxe_server_url') and database ('aura_luxe_database').
+   - Has an in-memory Map fallback if FlutterSecureStorage throws MissingPluginException.
+
+
+--------------------------------------------------------------------------------
+PART 2: NEXT STEP - HOW TO IMPLEMENT THE DASHBOARD API CALL
+--------------------------------------------------------------------------------
+
+1. ENDPOINT & HEADERS
+   - Method & Path: GET /api/sales/dashboard  (already defined as ApiEndpoints.dashboard)
+   - Required Headers (sent automatically by ApiClient when ApiAuthContext is set):
+       X-Session-Id: <sessionToken>
+       X-Odoo-Database: <database>
+       X-Company-Id: <companyId>
+       ngrok-skip-browser-warning: true
+
+2. EXPECTED JSON RESPONSE (data object inside standard envelope)
+   {
+     "status": "success",
+     "message": "",
+     "data": {
+       "quotations_count": 12,
+       "quotations_amount": 45200.0,
+       "sales_orders_count": 28,
+       "sales_orders_amount": 184900.5,
+       "to_invoice_count": 4,
+       "win_rate": 70.0,
+       "overdue_activities_count": 2,
+       "currency_symbol": "₹",
+       "company_id": 1,
+       "company_name": "My Company",
+       "recent_orders": [
+         {
+           "id": 45,
+           "name": "S00045",
+           "partner_name": "Azure Interior",
+           "amount_total": 3200.0,
+           "state": "sale",
+           "date_order": "2026-11-30 14:22:10"
+         }
+       ],
+       "top_products": [
+         {
+           "product_id": 12,
+           "product_name": "Office Chair",
+           "qty_sold": 35.0,
+           "total_revenue": 10500.0
+         }
+       ]
+     }
+   }
+
+3. IMPORTANT ARCHITECTURE NOTE BEFORE CODING DASHBOARD API
+   - Right now, LoginScreen creates its own local ApiClient() instance.
+   - For Dashboard (and Products / Orders / Profile) to reuse the authenticated session:
+       Option A: Pass a shared ApiClient (or AuthSession) from main.dart -> MainShell -> DashboardScreen.
+       Option B: Create a shared ApiClient instance or let DashboardRepository read the saved
+                 AuthSession from SecureStorageService().readSession() and call
+                 apiClient.setAuthContext(...) before calling GET /api/sales/dashboard.
+
+4. RECOMMENDED FILES TO CREATE / UPDATE FOR DASHBOARD API
+   a) lib/features/dashboard/models/dashboard_models.dart
+      - DashboardData.fromJson(Map<String, dynamic> json)
+      - DashboardRecentOrder.fromJson(Map<String, dynamic> json)
+      - DashboardTopProduct.fromJson(Map<String, dynamic> json)
+
+   b) lib/features/dashboard/data/dashboard_repository.dart
+      - Future<DashboardData> fetchDashboard()
+      - Reads saved session if _apiClient.authContext == null, sets AuthContext,
+        calls: final dynamic data = await _apiClient.get(ApiEndpoints.dashboard);
+        returns DashboardData.fromJson(ApiJson.asMap(data)).
+
+   c) lib/features/dashboard/dashboard_screen.dart
+      - Convert DashboardScreen to StatefulWidget.
+      - Call fetchDashboard() in initState() and support pull-to-refresh (RefreshIndicator).
+      - Handle 3 UI states: loading (CircularProgressIndicator), error (message + Retry button),
+        and loaded (pass live DashboardData into DashboardHeader, SummaryCards, RecentOrdersList).
+
+   d) lib/features/dashboard/widgets/
+      - DashboardHeader: display logged-in user's name (from AuthSession.displayName) if passed.
+      - SummaryCards: accept live counts/amounts & currencySymbol instead of DashboardDummyData.
+      - RecentOrdersList: accept List<DashboardRecentOrder> and map 'sale'/'done' -> Confirmed,
+        'draft'/'sent' -> Draft, 'cancel' -> Cancelled.
+
+================================================================================

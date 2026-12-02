@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'core/navigation/main_shell.dart';
+import 'features/auth/splash_screen.dart';
 
 void main() {
   runApp(const MyApp());
@@ -32,7 +32,7 @@ class MyApp extends StatelessWidget {
         // tested with just a hot reload.
         colorScheme: .fromSeed(seedColor: Colors.deepPurple),
       ),
-      home: const MainShell(),
+      home: const SplashScreen(),
     );
   }
 }
