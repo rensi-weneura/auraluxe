@@ -37,6 +37,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   bool _isLoading = true;
   bool _isOnDisplay = false;
   double _displayCount = 0.0;
+  double _displayBaselineQty = 0.0;
   bool _isDisplayBusy = false;
   String? _errorMessage;
 
@@ -64,10 +65,14 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         wizard = null;
       }
       if (!mounted) return;
+      final bool isOnDisplay = wizard?.isDisplay ?? detail.isDisplay;
+      final double rawDisplayQty = wizard?.displayCurrentQty ?? 0.0;
       setState(() {
         _detail = detail;
-        _isOnDisplay = wizard?.isDisplay ?? detail.isDisplay;
-        _displayCount = wizard?.displayCurrentQty ?? 0.0;
+        _isOnDisplay = isOnDisplay;
+        _displayCount = isOnDisplay
+            ? (rawDisplayQty - _displayBaselineQty).clamp(0.0, double.infinity)
+            : 0.0;
         _isLoading = false;
       });
     } on ApiException catch (error) {
@@ -98,6 +103,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
             _detail = result.product;
           }
           _isOnDisplay = false;
+          _displayCount = 0.0;
+          _displayBaselineQty = 0.0;
           _isDisplayBusy = false;
         });
         ScaffoldMessenger.of(context).showSnackBar(
@@ -123,6 +130,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     try {
       final wizard = await _repository.fetchDisplayWizard(detail.id);
       if (!mounted) return;
+      final double previousDisplayQty = wizard.displayCurrentQty;
       setState(() => _isDisplayBusy = false);
 
       final result = await showModalBottomSheet<DisplaySaveResult>(
@@ -138,6 +146,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
 
       if (result == null || !mounted) return;
 
+      _displayBaselineQty = previousDisplayQty;
       if (result.product != null) {
         setState(() {
           _detail = result.product;
@@ -401,7 +410,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                           const _VerticalDivider(),
                           _StockStatTile(
                             label: 'Display',
-                            value: _formatQty(_displayCount),
+                            value: _formatQty(_isOnDisplay ? _displayCount : 0.0),
                             unit: unitText,
                           ),
                         ],

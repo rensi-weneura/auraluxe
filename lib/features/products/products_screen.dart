@@ -37,6 +37,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
 
   String _searchQuery = '';
   String _selectedCategory = _allCategoryLabel;
+  bool _onlyOnDisplay = false;
   List<ProductCategory> _categories = const <ProductCategory>[];
   List<Product> _allProducts = const <Product>[];
   List<Product> _products = const <Product>[];
@@ -99,10 +100,18 @@ class _ProductsScreenState extends State<ProductsScreen> {
     return labels;
   }
 
-  List<Product> _filterLocally(List<Product> source, String query, int? categId) {
+  List<Product> _filterLocally(
+    List<Product> source,
+    String query,
+    int? categId,
+    bool onlyOnDisplay,
+  ) {
     final lowerQuery = query.toLowerCase();
     return source.where((product) {
       if (categId != null && product.categId != categId) return false;
+      if (onlyOnDisplay && !(product.isDisplay || product.displayQty > 0)) {
+        return false;
+      }
       if (lowerQuery.isEmpty) return true;
       return product.name.toLowerCase().contains(lowerQuery) ||
           (product.barcode ?? '').toLowerCase().contains(lowerQuery) ||
@@ -136,7 +145,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
       final source = _allProducts.isNotEmpty ? _allProducts : page.products;
 
       setState(() {
-        _products = _filterLocally(source, query, categId);
+        _products = _filterLocally(source, query, categId, _onlyOnDisplay);
         _isLoading = false;
         _errorMessage = null;
       });
@@ -171,6 +180,24 @@ class _ProductsScreenState extends State<ProductsScreen> {
     _loadProducts(showLoader: true);
   }
 
+  void _toggleDisplayFilter() {
+    final nextValue = !_onlyOnDisplay;
+    setState(() {
+      _onlyOnDisplay = nextValue;
+      if (_allProducts.isNotEmpty) {
+        _products = _filterLocally(
+          _allProducts,
+          _searchQuery.trim(),
+          _selectedCategoryId,
+          nextValue,
+        );
+      }
+    });
+    if (_allProducts.isEmpty) {
+      _loadProducts();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -198,6 +225,8 @@ class _ProductsScreenState extends State<ProductsScreen> {
               const SizedBox(height: 16),
               ProductSearchBar(
                 onChanged: _onSearchChanged,
+                isFilterActive: _onlyOnDisplay,
+                onFilterTap: _toggleDisplayFilter,
               ),
               const SizedBox(height: 12),
               CategoryChips(
@@ -205,7 +234,12 @@ class _ProductsScreenState extends State<ProductsScreen> {
                 selectedCategory: _selectedCategory,
                 onSelected: _onCategorySelected,
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 10),
+              _DisplayFilterChip(
+                isSelected: _onlyOnDisplay,
+                onTap: _toggleDisplayFilter,
+              ),
+              const SizedBox(height: 14),
               Expanded(
                 child: _buildBody(),
               ),
@@ -269,15 +303,30 @@ class _ProductsScreenState extends State<ProductsScreen> {
         onRefresh: () => _loadProducts(),
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          children: const [
-            SizedBox(height: 120),
+          children: [
+            const SizedBox(height: 120),
             Center(
-              child: Text(
-                'No products found',
-                style: TextStyle(
-                  fontSize: 14,
-                  color: _mutedText,
-                ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    _onlyOnDisplay
+                        ? 'No display products found'
+                        : 'No products found',
+                    style: const TextStyle(
+                      fontSize: 14,
+                      color: _mutedText,
+                    ),
+                  ),
+                  if (_onlyOnDisplay) ...[
+                    const SizedBox(height: 8),
+                    TextButton(
+                      onPressed: _toggleDisplayFilter,
+                      style: TextButton.styleFrom(foregroundColor: _teal),
+                      child: const Text('Clear Display Filter'),
+                    ),
+                  ],
+                ],
               ),
             ),
           ],
@@ -309,6 +358,70 @@ class _ProductsScreenState extends State<ProductsScreen> {
             },
           );
         },
+      ),
+    );
+  }
+}
+
+class _DisplayFilterChip extends StatelessWidget {
+  const _DisplayFilterChip({
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  static const Color _accent = Color(0xFFC68A48);
+  static const Color _darkText = Color(0xFF202B36);
+  static const Color _mutedText = Color(0xFF45535E);
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: isSelected ? const Color(0xFFFAF1E6) : Colors.white,
+      borderRadius: BorderRadius.circular(20),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(20),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: isSelected ? _accent : const Color(0xFFE8E2D9),
+            ),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                isSelected
+                    ? Icons.radio_button_checked_rounded
+                    : Icons.radio_button_unchecked_rounded,
+                size: 17,
+                color: isSelected ? _accent : _mutedText,
+              ),
+              const SizedBox(width: 7),
+              Text(
+                'On Display',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: isSelected ? _darkText : _mutedText,
+                ),
+              ),
+              if (isSelected) ...[
+                const SizedBox(width: 6),
+                const Icon(
+                  Icons.close_rounded,
+                  size: 16,
+                  color: _mutedText,
+                ),
+              ],
+            ],
+          ),
+        ),
       ),
     );
   }

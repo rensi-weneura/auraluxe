@@ -64,7 +64,7 @@ class RecentOrdersList extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 8),
         if (orders.isEmpty)
           Container(
             width: double.infinity,
@@ -97,7 +97,7 @@ class RecentOrdersList extends StatelessWidget {
               final order = orders[index];
               final isLast = index == orders.length - 1;
               return Padding(
-                padding: EdgeInsets.only(bottom: isLast ? 0 : 10),
+                padding: EdgeInsets.only(bottom: isLast ? 0 : 7),
                 child: _RecentOrderCard(
                   order: order,
                   currencySymbol: currencySymbol,
@@ -122,10 +122,10 @@ class _RecentOrderCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(color: const Color(0xFFF0ECE6)),
         boxShadow: const [
           BoxShadow(
@@ -139,19 +139,19 @@ class _RecentOrderCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Container(
-            width: 44,
-            height: 44,
+            width: 36,
+            height: 36,
             decoration: BoxDecoration(
               color: RecentOrdersList._goldTint,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(10),
             ),
             child: const Icon(
               Icons.receipt_long_outlined,
               color: RecentOrdersList._gold,
-              size: 21,
+              size: 18,
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -191,7 +191,7 @@ class _RecentOrderCard extends StatelessWidget {
                   color: RecentOrdersList._darkText,
                 ),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 4),
               _StatusBadge(state: order.state),
             ],
           ),

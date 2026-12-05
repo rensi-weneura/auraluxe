@@ -5,6 +5,7 @@ import 'data/dashboard_repository.dart';
 import 'models/dashboard_models.dart';
 import 'widgets/dashboard_header.dart';
 import 'widgets/recent_orders_list.dart';
+import 'widgets/sales_trend_card.dart';
 import 'widgets/summary_cards.dart';
 
 /// Main dashboard screen displaying live business overview and KPIs.
@@ -78,7 +79,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: _backgroundColor,
-      body: SafeArea(child: _buildBody()),
+      body: Container(
+        width: double.infinity,
+        height: double.infinity,
+        decoration: const BoxDecoration(
+          image: DecorationImage(
+            image: AssetImage('assets/images/dashboard_bg.jpg'),
+            fit: BoxFit.cover,
+          ),
+        ),
+        child: SafeArea(child: _buildBody()),
+      ),
     );
   }
 
@@ -141,6 +152,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ),
             const SizedBox(height: 20),
             SummaryCards(data: data),
+            const SizedBox(height: 16),
+            const SalesTrendCard(),
             const SizedBox(height: 20),
             RecentOrdersList(
               orders: data.recentOrders,

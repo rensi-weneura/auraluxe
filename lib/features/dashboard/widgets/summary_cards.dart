@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/dashboard_models.dart';
 
-/// 2x2 grid of live KPI summary cards for the dashboard.
+/// Horizontal row of 4 square-proportioned KPI summary cards for the dashboard.
 class SummaryCards extends StatelessWidget {
   const SummaryCards({
     super.key,
@@ -11,84 +11,64 @@ class SummaryCards extends StatelessWidget {
 
   final DashboardData data;
 
-  static const Color _darkText = Color(0xFF202B36);
-  static const Color _mutedText = Color(0xFF66737D);
-  static const Color _gold = Color(0xFFC68A4D);
-  static const Color _goldTint = Color(0xFFFAF1E6);
+  static const Color _darkText = Color(0xFF1C252E);
+  static const Color _mutedText = Color(0xFF5D6B78);
+  static const Color _sageBg = Color(0xFFEDF2E8);
+  static const Color _sageIcon = Color(0xFF566E44);
+  static const Color _amberBg = Color(0xFFFDF0DD);
+  static const Color _amberIcon = Color(0xFFC98427);
+  static const Color _dangerText = Color(0xFFB91C1C);
 
   @override
   Widget build(BuildContext context) {
-    final items = [
-      _SummaryCardItem(
-        label: 'Total Sales',
-        value: _formatCurrency(
-          data.salesOrdersAmount.round(),
-          data.currencySymbol,
-        ),
-        icon: Icons.bar_chart_rounded,
+    final items = <_SummaryCardItem>[
+      const _SummaryCardItem(
+        label: 'Total\nProducts',
+        value: '248',
+        icon: Icons.inventory_2_outlined,
+        iconBgColor: _sageBg,
+        iconColor: _sageIcon,
+        valueColor: _darkText,
       ),
-      _SummaryCardItem(
-        label: 'Win Rate',
-        value: '${_formatWinRate(data.winRate)}%',
-        icon: Icons.trending_up_rounded,
+      const _SummaryCardItem(
+        label: 'Low Stock',
+        value: '18',
+        icon: Icons.warning_rounded,
+        iconBgColor: _amberBg,
+        iconColor: _amberIcon,
+        valueColor: _dangerText,
       ),
       _SummaryCardItem(
         label: 'To Invoice',
         value: data.toInvoiceCount.toString(),
-        icon: Icons.receipt_long_outlined,
+        icon: Icons.description_outlined,
+        iconBgColor: _sageBg,
+        iconColor: _sageIcon,
+        valueColor: _darkText,
       ),
       _SummaryCardItem(
-        label: 'Open Quotations',
+        label: 'Quotations',
         value: data.quotationsCount.toString(),
-        icon: Icons.description_outlined,
+        icon: Icons.assignment_turned_in_outlined,
+        iconBgColor: _amberBg,
+        iconColor: _amberIcon,
+        valueColor: _darkText,
       ),
     ];
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        const spacing = 12.0;
-        final cardWidth = (constraints.maxWidth - spacing) / 2;
-        const targetCardHeight = 124.0;
-        final aspectRatio = (cardWidth / targetCardHeight).clamp(1.0, 2.2);
-
-        return GridView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          itemCount: items.length,
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2,
-            crossAxisSpacing: spacing,
-            mainAxisSpacing: spacing,
-            childAspectRatio: aspectRatio,
+    return Row(
+      children: [
+        for (int i = 0; i < items.length; i++) ...[
+          if (i > 0) const SizedBox(width: 8),
+          Expanded(
+            child: AspectRatio(
+              aspectRatio: 0.9,
+              child: _SummaryCard(item: items[i]),
+            ),
           ),
-          itemBuilder: (context, index) => _SummaryCard(item: items[index]),
-        );
-      },
+        ],
+      ],
     );
-  }
-
-  static String _formatWinRate(double winRate) {
-    return winRate == winRate.roundToDouble()
-        ? winRate.toInt().toString()
-        : winRate.toStringAsFixed(1);
-  }
-
-  static String _formatCurrency(int amount, String symbol) {
-    final digits = amount.toString();
-    if (digits.length <= 3) {
-      return '$symbol$digits';
-    }
-    final lastThree = digits.substring(digits.length - 3);
-    final rest = digits.substring(0, digits.length - 3);
-    final buffer = StringBuffer();
-    for (var i = 0; i < rest.length; i++) {
-      final remaining = rest.length - i;
-      buffer.write(rest[i]);
-      if (remaining > 1 && remaining.isOdd) {
-        buffer.write(',');
-      }
-    }
-    return '$symbol$buffer,$lastThree';
   }
 }
 
@@ -97,11 +77,17 @@ class _SummaryCardItem {
     required this.label,
     required this.value,
     required this.icon,
+    required this.iconBgColor,
+    required this.iconColor,
+    required this.valueColor,
   });
 
   final String label;
   final String value;
   final IconData icon;
+  final Color iconBgColor;
+  final Color iconColor;
+  final Color valueColor;
 }
 
 class _SummaryCard extends StatelessWidget {
@@ -112,14 +98,14 @@ class _SummaryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: const Color(0xFFF0ECE6)),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x08000000),
+            color: Color(0x0A000000),
             blurRadius: 10,
             offset: Offset(0, 3),
           ),
@@ -130,43 +116,50 @@ class _SummaryCard extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Container(
-            width: 38,
-            height: 38,
-            decoration: const BoxDecoration(
-              color: SummaryCards._goldTint,
+            width: 30,
+            height: 30,
+            decoration: BoxDecoration(
+              color: item.iconBgColor,
               shape: BoxShape.circle,
             ),
             child: Icon(
               item.icon,
-              color: SummaryCards._gold,
-              size: 19,
+              color: item.iconColor,
+              size: 16,
             ),
           ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                item.label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w500,
-                  color: SummaryCards._mutedText,
-                ),
+          Flexible(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.bottomLeft,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    item.label,
+                    maxLines: 2,
+                    style: const TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w500,
+                      height: 1.15,
+                      color: SummaryCards._mutedText,
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    item.value,
+                    maxLines: 1,
+                    style: TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w700,
+                      height: 1.1,
+                      color: item.valueColor,
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(height: 2),
-              Text(
-                item.value,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  color: SummaryCards._darkText,
-                ),
-              ),
-            ],
+            ),
           ),
         ],
       ),

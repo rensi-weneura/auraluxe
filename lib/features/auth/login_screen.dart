@@ -403,8 +403,9 @@ class _LoginScreenState extends State<LoginScreen> {
                                             ? null
                                             : _submitLogin,
                                         style: FilledButton.styleFrom(
-                                          backgroundColor:
-                                              AuthTheme.primaryTeal,
+                                          backgroundColor: const Color(
+                                            0xFFC68A4D,
+                                          ),
                                           foregroundColor: AuthTheme.cardWhite,
                                           disabledBackgroundColor: AuthTheme
                                               .primaryTeal
