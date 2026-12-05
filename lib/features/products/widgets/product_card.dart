@@ -16,9 +16,8 @@ class ProductCard extends StatelessWidget {
   final Product product;
   final VoidCallback? onTap;
 
-  static const Color _darkText = Color(0xFF202B36);
-  static const Color _mutedText = Color(0xFF64748B);
-  static const Color _teal = Color(0xFF087F8C);
+  static const Color _mutedText = Color(0xFF66737D);
+  static const Color _teal = Color(0xFFC68A48);
 
   @override
   Widget build(BuildContext context) {
@@ -27,12 +26,20 @@ class ProductCard extends StatelessWidget {
         (product.uomName != null && product.uomName!.isNotEmpty)
             ? ' / ${product.uomName}'
             : '';
+    final int displayQty = product.displayQty.toInt();
+    final int availableStockQty =
+        (product.qtyAvailable - product.displayQty)
+            .clamp(0.0, double.infinity)
+            .toInt();
+    final String stockStatus = availableStockQty > 10
+        ? 'In Stock'
+        : (availableStockQty >= 1 ? 'Low Stock' : 'Out of Stock');
 
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFEEF2F6)),
+        border: Border.all(color: const Color(0xFFF0ECE6)),
         boxShadow: const [
           BoxShadow(
             color: Color(0x08000000),
@@ -62,50 +69,53 @@ class ProductCard extends StatelessWidget {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          fontSize: 15,
+                          fontSize: 14,
                           fontWeight: FontWeight.w600,
                           height: 1.3,
-                          color: _darkText,
+                          color: Color(0xFF202B36),
                         ),
                       ),
-                      const SizedBox(height: 10),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          Expanded(
-                            child: RichText(
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              text: TextSpan(
-                                children: [
-                                  TextSpan(
-                                    text: _formatIndianCurrency(
-                                      product.listPrice.round(),
-                                    ),
-                                    style: const TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w700,
-                                      color: _teal,
-                                    ),
-                                  ),
-                                  if (unitSuffix.isNotEmpty)
-                                    TextSpan(
-                                      text: unitSuffix,
-                                      style: const TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w500,
-                                        color: _mutedText,
-                                      ),
-                                    ),
-                                ],
+                      const SizedBox(height: 8),
+                      RichText(
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        text: TextSpan(
+                          children: [
+                            TextSpan(
+                              text: _formatIndianCurrency(
+                                product.listPrice.round(),
+                              ),
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w700,
+                                color: _teal,
                               ),
                             ),
-                          ),
-                          const SizedBox(width: 8),
+                            if (unitSuffix.isNotEmpty)
+                              TextSpan(
+                                text: unitSuffix,
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w500,
+                                  color: _mutedText,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        children: [
                           _StockPill(
-                            status: product.stockStatus,
-                            qty: product.qtyAvailable.toInt(),
+                            status: stockStatus,
+                            qty: availableStockQty,
                           ),
+                          if (product.isDisplay || displayQty > 0)
+                            _DisplayPill(
+                              qty: displayQty,
+                            ),
                         ],
                       ),
                     ],
@@ -162,12 +172,11 @@ class _ProductThumbnail extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 74,
-      height: 74,
+      width: 56,
+      height: 56,
       decoration: BoxDecoration(
-        color: const Color(0xFFF8FAFC),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        color: const Color(0xFFFAF1E6),
+        borderRadius: BorderRadius.circular(14),
       ),
       clipBehavior: Clip.antiAlias,
       child: imageBytes != null
@@ -176,14 +185,14 @@ class _ProductThumbnail extends StatelessWidget {
               fit: BoxFit.cover,
               errorBuilder: (_, _, _) => const Icon(
                 Icons.inventory_2_outlined,
-                color: Color(0xFF94A3B8),
-                size: 28,
+                color: Color(0xFFC68A4D),
+                size: 24,
               ),
             )
           : const Icon(
               Icons.inventory_2_outlined,
-              color: Color(0xFF94A3B8),
-              size: 28,
+              color: Color(0xFFC68A4D),
+              size: 24,
             ),
     );
   }
@@ -206,7 +215,7 @@ class _StockPill extends StatelessWidget {
     switch (status) {
       case 'In Stock':
         backgroundColor = const Color(0xFFE6F7ED);
-        textColor = const Color(0xFF15803D);
+        textColor = const Color(0xFF168653);
       case 'Low Stock':
         backgroundColor = const Color(0xFFFEF3C7);
         textColor = const Color(0xFFB45309);
@@ -229,6 +238,31 @@ class _StockPill extends StatelessWidget {
           fontSize: 11,
           fontWeight: FontWeight.w600,
           color: textColor,
+        ),
+      ),
+    );
+  }
+}
+
+class _DisplayPill extends StatelessWidget {
+  const _DisplayPill({required this.qty});
+
+  final int qty;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFAF1E6),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Text(
+        'Display · $qty',
+        style: const TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w600,
+          color: Color(0xFFC68A48),
         ),
       ),
     );

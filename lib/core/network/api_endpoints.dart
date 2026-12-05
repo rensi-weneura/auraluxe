@@ -16,7 +16,7 @@ class ApiEndpoints {
   static const String dashboard = '/api/sales/dashboard';
 
   // Sales Orders
-  static const String orders = '/api/sales/orders';
+  static const String orders = '/api/sales/orders/all';
   static String orderDetail(int orderId) => '/api/sales/orders/$orderId';
   static String orderUpdate(int orderId) => '/api/sales/orders/$orderId/update';
   static String orderCancel(int orderId) => '/api/sales/orders/$orderId/cancel';
@@ -43,6 +43,8 @@ class ApiEndpoints {
   static const String products = '/api/sales/products';
   static String productDetail(int productId) =>
       '/api/sales/products/$productId';
+  static String productDisplay(int productId) =>
+      '/api/sales/products/$productId/display';
   static String productUpdate(int productId) =>
       '/api/sales/products/$productId/update';
   static String productDelete(int productId) =>

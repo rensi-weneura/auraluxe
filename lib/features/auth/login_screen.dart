@@ -6,7 +6,6 @@ import '../../core/storage/secure_storage_service.dart';
 import 'data/auth_repository.dart';
 import 'models/auth_models.dart';
 import 'theme/auth_theme.dart';
-import 'widgets/auth_branding_header.dart';
 
 /// Odoo-inspired Login Screen connected to `/api/sales/login`.
 class LoginScreen extends StatefulWidget {
@@ -45,7 +44,8 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   void initState() {
     super.initState();
-    _authService = widget.authService ??
+    _authService =
+        widget.authService ??
         AuthRepository(
           apiClient: ApiClient(),
           storageService: SecureStorageService(),
@@ -144,7 +144,7 @@ class _LoginScreenState extends State<LoginScreen> {
             content: Text(
               'Signed in as ${session.displayName} (${session.database})',
             ),
-            backgroundColor: AuthTheme.primaryTeal,
+            backgroundColor: const Color.fromRGBO(198, 138, 77, 1),
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -161,8 +161,7 @@ class _LoginScreenState extends State<LoginScreen> {
         return;
       }
       setState(() {
-        _errorMessage =
-            'Unable to sign in. Please verify your server URL, database, and credentials.';
+        _errorMessage = 'Unable to sign in. Please verify your server URL, database, and credentials.';
       });
     } finally {
       if (mounted) {
@@ -176,275 +175,341 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final List<String> databases = _authService.availableDatabases;
+    final double screenHeight = MediaQuery.sizeOf(context).height;
+    final double bannerHeight = (screenHeight * 0.45).clamp(240.0, 380.0);
+    final double topGap = (screenHeight * 0.27).clamp(165.0, 260.0);
 
     return Scaffold(
-      backgroundColor: AuthTheme.backgroundSoft,
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 440),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const AuthBrandingHeader(),
-                  const SizedBox(height: 18),
-                  Container(
-                    padding: const EdgeInsets.all(22),
-                    decoration: BoxDecoration(
-                      color: AuthTheme.cardWhite,
-                      borderRadius: BorderRadius.circular(AuthTheme.cardRadius),
-                      border: Border.all(color: AuthTheme.borderSubtle),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AuthTheme.textDark.withValues(alpha: 0.04),
-                          blurRadius: 18,
-                          offset: const Offset(0, 6),
-                        ),
-                      ],
-                    ),
-                    child: Form(
-                      key: _formKey,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          const Text(
-                            'Sign in to your workspace',
-                            style: TextStyle(
-                              color: AuthTheme.textDark,
-                              fontSize: 18,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          const Text(
-                            'Connect to your Odoo server and database.',
-                            style: TextStyle(
-                              color: AuthTheme.textMuted,
-                              fontSize: 13,
-                            ),
-                          ),
-                          const SizedBox(height: 20),
-                          if (_errorMessage != null) ...[
-                            _AuthErrorBanner(
-                              message: _errorMessage!,
-                              onDismiss: () {
-                                setState(() {
-                                  _errorMessage = null;
-                                });
-                              },
-                            ),
-                            const SizedBox(height: 16),
-                          ],
-                          TextFormField(
-                            key: const Key('login_server_url_field'),
-                            controller: _serverUrlController,
-                            enabled: !_isLoading,
-                            keyboardType: TextInputType.url,
-                            textInputAction: TextInputAction.next,
-                            style: const TextStyle(
-                              color: AuthTheme.textDark,
-                              fontSize: 15,
-                            ),
-                            decoration: AuthTheme.inputDecoration(
-                              labelText: 'Server URL',
-                              hintText: ApiEndpoints.defaultBaseUrl,
-                              prefixIcon: Icons.dns_outlined,
-                            ),
-                            validator: _validateServerUrl,
-                          ),
-                          const SizedBox(height: 14),
-                          TextFormField(
-                            key: const Key('login_database_field'),
-                            controller: _databaseController,
-                            enabled: !_isLoading,
-                            textInputAction: TextInputAction.next,
-                            style: const TextStyle(
-                              color: AuthTheme.textDark,
-                              fontSize: 15,
-                            ),
-                            decoration: AuthTheme.inputDecoration(
-                              labelText: 'Database',
-                              hintText: ApiEndpoints.defaultDatabase,
-                              prefixIcon: Icons.storage_outlined,
-                              suffixIcon: databases.isNotEmpty
-                                  ? PopupMenuButton<String>(
-                                      key: const Key(
-                                        'login_database_picker_button',
+      backgroundColor: const Color(0xFFFAF3EB),
+      body: Stack(
+        children: [
+          Positioned(
+            top: -90,
+            left: 0,
+            right: 0,
+            // height: bannerHeight,
+            child: Image.asset(
+              'assets/images/Aura-Living-Room-Elegance.png',
+              fit: BoxFit.cover,
+              alignment: Alignment.center,
+            ),
+          ),
+          SafeArea(
+            bottom: false,
+            child: Align(
+              alignment: Alignment.bottomCenter,
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(3, 0, 3, 0),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 440),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SizedBox(height: topGap),
+                      PhysicalShape(
+                        clipper: _WavyTopCardClipper(),
+                        color: const Color.fromARGB(194, 233, 231, 230),
+                        elevation: 8,
+                        shadowColor: const Color(0x26000000),
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(12, 20, 12, 24),
+                          child: PhysicalShape(
+                            clipper: _WavyTopCardClipper(),
+                            color: AuthTheme.cardWhite.withValues(alpha: 0.98),
+                            elevation: 8,
+                            shadowColor: const Color(0x26000000),
+                            child: Padding(
+                              padding: const EdgeInsets.fromLTRB(
+                                22,
+                                40,
+                                22,
+                                24,
+                              ),
+                              child: Form(
+                                key: _formKey,
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    const Text(
+                                      'Sign in',
+                                      style: TextStyle(
+                                        color: AuthTheme.textDark,
+                                        fontSize: 22,
+                                        fontWeight: FontWeight.w700,
                                       ),
+                                    ),
+                                    const SizedBox(height: 18),
+                                    if (_errorMessage != null) ...[
+                                      _AuthErrorBanner(
+                                        message: _errorMessage!,
+                                        onDismiss: () {
+                                          setState(() {
+                                            _errorMessage = null;
+                                          });
+                                        },
+                                      ),
+                                      const SizedBox(height: 16),
+                                    ],
+                                    TextFormField(
+                                      key: const Key('login_server_url_field'),
+                                      controller: _serverUrlController,
                                       enabled: !_isLoading,
-                                      tooltip: 'Select database',
-                                      icon: const Icon(
-                                        Icons.arrow_drop_down_rounded,
-                                        color: AuthTheme.textMuted,
+                                      keyboardType: TextInputType.url,
+                                      textInputAction: TextInputAction.next,
+                                      style: const TextStyle(
+                                        color: AuthTheme.textDark,
+                                        fontSize: 15,
                                       ),
-                                      color: AuthTheme.cardWhite,
-                                      onSelected: (String selected) {
-                                        setState(() {
-                                          _databaseController.text = selected;
-                                          _errorMessage = null;
-                                        });
-                                      },
-                                      itemBuilder: (BuildContext context) {
-                                        return databases
-                                            .map(
-                                              (String db) =>
-                                                  PopupMenuItem<String>(
-                                                value: db,
-                                                child: Text(
-                                                  db,
-                                                  style: const TextStyle(
-                                                    color: AuthTheme.textDark,
-                                                    fontSize: 14,
-                                                  ),
+                                      decoration: AuthTheme.inputDecoration(
+                                        labelText: 'Server URL',
+                                        hintText: ApiEndpoints.defaultBaseUrl,
+                                        prefixIcon: Icons.dns_outlined,
+                                      ),
+                                      validator: _validateServerUrl,
+                                    ),
+                                    const SizedBox(height: 14),
+                                    TextFormField(
+                                      key: const Key('login_database_field'),
+                                      controller: _databaseController,
+                                      enabled: !_isLoading,
+                                      textInputAction: TextInputAction.next,
+                                      style: const TextStyle(
+                                        color: AuthTheme.textDark,
+                                        fontSize: 15,
+                                      ),
+                                      decoration: AuthTheme.inputDecoration(
+                                        labelText: 'Database',
+                                        hintText: ApiEndpoints.defaultDatabase,
+                                        prefixIcon: Icons.storage_outlined,
+                                        suffixIcon: databases.isNotEmpty
+                                            ? PopupMenuButton<String>(
+                                                key: const Key(
+                                                  'login_database_picker_button',
                                                 ),
-                                              ),
-                                            )
-                                            .toList();
+                                                enabled: !_isLoading,
+                                                tooltip: 'Select database',
+                                                icon: const Icon(
+                                                  Icons.arrow_drop_down_rounded,
+                                                  color: AuthTheme.textMuted,
+                                                ),
+                                                color: AuthTheme.cardWhite,
+                                                onSelected: (String selected) {
+                                                  setState(() {
+                                                    _databaseController.text =
+                                                        selected;
+                                                    _errorMessage = null;
+                                                  });
+                                                },
+                                                itemBuilder: (BuildContext context) {
+                                                  return databases
+                                                      .map(
+                                                        (
+                                                          String db,
+                                                        ) => PopupMenuItem<String>(
+                                                          value: db,
+                                                          child: Text(
+                                                            db,
+                                                            style:
+                                                                const TextStyle(
+                                                                  color: AuthTheme
+                                                                      .textDark,
+                                                                  fontSize: 14,
+                                                                ),
+                                                          ),
+                                                        ),
+                                                      )
+                                                      .toList();
+                                                },
+                                              )
+                                            : null,
+                                      ),
+                                      validator: (String? value) =>
+                                          _validateRequired(value, 'Database'),
+                                    ),
+                                    const SizedBox(height: 14),
+                                    TextFormField(
+                                      key: const Key('login_username_field'),
+                                      controller: _usernameController,
+                                      enabled: !_isLoading,
+                                      keyboardType: TextInputType.emailAddress,
+                                      textInputAction: TextInputAction.next,
+                                      style: const TextStyle(
+                                        color: AuthTheme.textDark,
+                                        fontSize: 15,
+                                      ),
+                                      decoration: AuthTheme.inputDecoration(
+                                        labelText: 'Username',
+                                        hintText: 'Enter username or email',
+                                        prefixIcon: Icons.person_outline,
+                                      ),
+                                      validator: (String? value) =>
+                                          _validateRequired(value, 'Username'),
+                                    ),
+                                    const SizedBox(height: 14),
+                                    TextFormField(
+                                      key: const Key('login_password_field'),
+                                      controller: _passwordController,
+                                      enabled: !_isLoading,
+                                      obscureText: _obscurePassword,
+                                      textInputAction: TextInputAction.done,
+                                      onFieldSubmitted: (_) => _submitLogin(),
+                                      style: const TextStyle(
+                                        color: AuthTheme.textDark,
+                                        fontSize: 15,
+                                      ),
+                                      decoration: AuthTheme.inputDecoration(
+                                        labelText: 'Password',
+                                        hintText: 'Enter your password',
+                                        prefixIcon: Icons.lock_outline,
+                                        suffixIcon: IconButton(
+                                          key: const Key(
+                                            'login_password_toggle',
+                                          ),
+                                          tooltip: _obscurePassword
+                                              ? 'Show password'
+                                              : 'Hide password',
+                                          onPressed: _isLoading
+                                              ? null
+                                              : () {
+                                                  setState(() {
+                                                    _obscurePassword =
+                                                        !_obscurePassword;
+                                                  });
+                                                },
+                                          icon: Icon(
+                                            _obscurePassword
+                                                ? Icons.visibility_outlined
+                                                : Icons.visibility_off_outlined,
+                                            color: AuthTheme.textMuted,
+                                            size: 20,
+                                          ),
+                                        ),
+                                      ),
+                                      validator: (String? value) {
+                                        if (value == null || value.isEmpty) {
+                                          return 'Password is required';
+                                        }
+                                        return null;
                                       },
-                                    )
-                                  : null,
-                            ),
-                            validator: (String? value) =>
-                                _validateRequired(value, 'Database'),
-                          ),
-                          const SizedBox(height: 14),
-                          TextFormField(
-                            key: const Key('login_username_field'),
-                            controller: _usernameController,
-                            enabled: !_isLoading,
-                            keyboardType: TextInputType.emailAddress,
-                            textInputAction: TextInputAction.next,
-                            style: const TextStyle(
-                              color: AuthTheme.textDark,
-                              fontSize: 15,
-                            ),
-                            decoration: AuthTheme.inputDecoration(
-                              labelText: 'Username',
-                              hintText: 'Enter username or email',
-                              prefixIcon: Icons.person_outline,
-                            ),
-                            validator: (String? value) =>
-                                _validateRequired(value, 'Username'),
-                          ),
-                          const SizedBox(height: 14),
-                          TextFormField(
-                            key: const Key('login_password_field'),
-                            controller: _passwordController,
-                            enabled: !_isLoading,
-                            obscureText: _obscurePassword,
-                            textInputAction: TextInputAction.done,
-                            onFieldSubmitted: (_) => _submitLogin(),
-                            style: const TextStyle(
-                              color: AuthTheme.textDark,
-                              fontSize: 15,
-                            ),
-                            decoration: AuthTheme.inputDecoration(
-                              labelText: 'Password',
-                              hintText: 'Enter your password',
-                              prefixIcon: Icons.lock_outline,
-                              suffixIcon: IconButton(
-                                key: const Key('login_password_toggle'),
-                                tooltip: _obscurePassword
-                                    ? 'Show password'
-                                    : 'Hide password',
-                                onPressed: _isLoading
-                                    ? null
-                                    : () {
-                                        setState(() {
-                                          _obscurePassword = !_obscurePassword;
-                                        });
-                                      },
-                                icon: Icon(
-                                  _obscurePassword
-                                      ? Icons.visibility_outlined
-                                      : Icons.visibility_off_outlined,
-                                  color: AuthTheme.textMuted,
-                                  size: 20,
-                                ),
-                              ),
-                            ),
-                            validator: (String? value) {
-                              if (value == null || value.isEmpty) {
-                                return 'Password is required';
-                              }
-                              return null;
-                            },
-                          ),
-                          const SizedBox(height: 22),
-                          SizedBox(
-                            height: 48,
-                            child: FilledButton(
-                              key: const Key('login_submit_button'),
-                              onPressed: _isLoading ? null : _submitLogin,
-                              style: FilledButton.styleFrom(
-                                backgroundColor: AuthTheme.primaryTeal,
-                                foregroundColor: AuthTheme.cardWhite,
-                                disabledBackgroundColor: AuthTheme.primaryTeal
-                                    .withValues(alpha: 0.65),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(
-                                    AuthTheme.buttonRadius,
-                                  ),
-                                ),
-                              ),
-                              child: _isLoading
-                                  ? const Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      children: [
-                                        SizedBox(
-                                          width: 18,
-                                          height: 18,
-                                          child: CircularProgressIndicator(
-                                            strokeWidth: 2.2,
-                                            valueColor:
-                                                AlwaysStoppedAnimation<Color>(
-                                              AuthTheme.cardWhite,
+                                    ),
+                                    const SizedBox(height: 22),
+                                    SizedBox(
+                                      height: 48,
+                                      child: FilledButton(
+                                        key: const Key('login_submit_button'),
+                                        onPressed: _isLoading
+                                            ? null
+                                            : _submitLogin,
+                                        style: FilledButton.styleFrom(
+                                          backgroundColor:
+                                              AuthTheme.primaryTeal,
+                                          foregroundColor: AuthTheme.cardWhite,
+                                          disabledBackgroundColor: AuthTheme
+                                              .primaryTeal
+                                              .withValues(alpha: 0.65),
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(
+                                              AuthTheme.buttonRadius,
                                             ),
                                           ),
                                         ),
-                                        SizedBox(width: 10),
-                                        Text(
-                                          'Signing in...',
-                                          style: TextStyle(
-                                            color: AuthTheme.cardWhite,
-                                            fontSize: 15,
-                                            fontWeight: FontWeight.w600,
-                                          ),
-                                        ),
-                                      ],
-                                    )
-                                  : const Text(
-                                      'Log In',
-                                      style: TextStyle(
-                                        fontSize: 15,
-                                        fontWeight: FontWeight.w600,
+                                        child: _isLoading
+                                            ? const Row(
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment.center,
+                                                children: [
+                                                  SizedBox(
+                                                    width: 18,
+                                                    height: 18,
+                                                    child: CircularProgressIndicator(
+                                                      strokeWidth: 2.2,
+                                                      valueColor:
+                                                          AlwaysStoppedAnimation<
+                                                            Color
+                                                          >(
+                                                            AuthTheme.cardWhite,
+                                                          ),
+                                                    ),
+                                                  ),
+                                                  SizedBox(width: 10),
+                                                  Text(
+                                                    'Signing in...',
+                                                    style: TextStyle(
+                                                      color:
+                                                          AuthTheme.cardWhite,
+                                                      fontSize: 15,
+                                                      fontWeight:
+                                                          FontWeight.w600,
+                                                    ),
+                                                  ),
+                                                ],
+                                              )
+                                            : const Text(
+                                                'Log In',
+                                                style: TextStyle(
+                                                  fontSize: 15,
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                              ),
                                       ),
                                     ),
+                                  ],
+                                ),
+                              ),
                             ),
                           ),
-                        ],
+                        ),
                       ),
-                    ),
+                    ],
                   ),
-                ],
+                ),
               ),
             ),
           ),
-        ),
+        ],
       ),
     );
   }
 }
 
+class _WavyTopCardClipper extends CustomClipper<Path> {
+  @override
+  Path getClip(Size size) {
+    const double radius = 24.0;
+    final Path path = Path()
+      ..moveTo(0, 60)
+      ..quadraticBezierTo(0, 5, 60, 4)
+      // More pronounced smooth wave
+      ..cubicTo(
+        size.width * 0.25,
+        0,
+        size.width * 0.65,
+        55,
+        size.width - radius,
+        42,
+      )
+      ..quadraticBezierTo(size.width, 42, size.width, 42 + radius)
+      ..lineTo(size.width, size.height - radius)
+      ..quadraticBezierTo(
+        size.width,
+        size.height,
+        size.width - radius,
+        size.height,
+      )
+      ..lineTo(radius, size.height)
+      ..quadraticBezierTo(0, size.height, 0, size.height - radius)
+      ..close();
+    return path;
+  }
+
+  @override
+  bool shouldReclip(covariant CustomClipper<Path> oldClipper) => false;
+}
+
 class _AuthErrorBanner extends StatelessWidget {
-  const _AuthErrorBanner({
-    required this.message,
-    required this.onDismiss,
-  });
+  const _AuthErrorBanner({required this.message, required this.onDismiss});
 
   final String message;
   final VoidCallback onDismiss;
@@ -457,9 +522,7 @@ class _AuthErrorBanner extends StatelessWidget {
       decoration: BoxDecoration(
         color: AuthTheme.errorSurface,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(
-          color: AuthTheme.errorRed.withValues(alpha: 0.3),
-        ),
+        border: Border.all(color: AuthTheme.errorRed.withValues(alpha: 0.3)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -488,11 +551,7 @@ class _AuthErrorBanner extends StatelessWidget {
             borderRadius: BorderRadius.circular(12),
             child: const Padding(
               padding: EdgeInsets.all(2),
-              child: Icon(
-                Icons.close,
-                color: AuthTheme.errorRed,
-                size: 16,
-              ),
+              child: Icon(Icons.close, color: AuthTheme.errorRed, size: 16),
             ),
           ),
         ],

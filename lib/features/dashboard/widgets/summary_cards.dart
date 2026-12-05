@@ -11,10 +11,10 @@ class SummaryCards extends StatelessWidget {
 
   final DashboardData data;
 
-  static const Color _darkText = Color(0xFF334155);
-  static const Color _mutedText = Color(0xFF64748B);
-  static const Color _teal = Color(0xFF087F8C);
-  static const Color _lightTeal = Color(0xFFE6F4F5);
+  static const Color _darkText = Color(0xFF202B36);
+  static const Color _mutedText = Color(0xFF66737D);
+  static const Color _gold = Color(0xFFC68A4D);
+  static const Color _goldTint = Color(0xFFFAF1E6);
 
   @override
   Widget build(BuildContext context) {
@@ -26,29 +26,21 @@ class SummaryCards extends StatelessWidget {
           data.currencySymbol,
         ),
         icon: Icons.bar_chart_rounded,
-        iconColor: _teal,
-        iconBackground: _lightTeal,
       ),
       _SummaryCardItem(
         label: 'Win Rate',
         value: '${_formatWinRate(data.winRate)}%',
         icon: Icons.trending_up_rounded,
-        iconColor: _teal,
-        iconBackground: _lightTeal,
       ),
       _SummaryCardItem(
         label: 'To Invoice',
         value: data.toInvoiceCount.toString(),
         icon: Icons.receipt_long_outlined,
-        iconColor: const Color(0xFFD9822B),
-        iconBackground: const Color(0xFFFDF3E7),
       ),
       _SummaryCardItem(
         label: 'Open Quotations',
         value: data.quotationsCount.toString(),
         icon: Icons.description_outlined,
-        iconColor: const Color(0xFF4A6580),
-        iconBackground: const Color(0xFFEDF1F7),
       ),
     ];
 
@@ -105,15 +97,11 @@ class _SummaryCardItem {
     required this.label,
     required this.value,
     required this.icon,
-    required this.iconColor,
-    required this.iconBackground,
   });
 
   final String label;
   final String value;
   final IconData icon;
-  final Color iconColor;
-  final Color iconBackground;
 }
 
 class _SummaryCard extends StatelessWidget {
@@ -127,12 +115,13 @@ class _SummaryCard extends StatelessWidget {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: const Color(0xFFF0ECE6)),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x0A000000),
-            blurRadius: 8,
-            offset: Offset(0, 2),
+            color: Color(0x08000000),
+            blurRadius: 10,
+            offset: Offset(0, 3),
           ),
         ],
       ),
@@ -143,14 +132,14 @@ class _SummaryCard extends StatelessWidget {
           Container(
             width: 38,
             height: 38,
-            decoration: BoxDecoration(
-              color: item.iconBackground,
-              borderRadius: BorderRadius.circular(10),
+            decoration: const BoxDecoration(
+              color: SummaryCards._goldTint,
+              shape: BoxShape.circle,
             ),
             child: Icon(
               item.icon,
-              color: item.iconColor,
-              size: 20,
+              color: SummaryCards._gold,
+              size: 19,
             ),
           ),
           Column(
@@ -161,7 +150,7 @@ class _SummaryCard extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                  fontSize: 12,
+                  fontSize: 12.5,
                   fontWeight: FontWeight.w500,
                   color: SummaryCards._mutedText,
                 ),
@@ -172,8 +161,8 @@ class _SummaryCard extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                  fontSize: 19,
-                  fontWeight: FontWeight.w600,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
                   color: SummaryCards._darkText,
                 ),
               ),

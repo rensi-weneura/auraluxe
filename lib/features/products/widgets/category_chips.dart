@@ -13,8 +13,8 @@ class CategoryChips extends StatelessWidget {
   final String selectedCategory;
   final ValueChanged<String> onSelected;
 
-  static const Color _teal = Color(0xFF087F8C);
-  static const Color _darkText = Color(0xFF202B36);
+  static const Color _teal = Color(0xFFC68A48);
+  static const Color _darkText = Color(0xFF45535E);
 
   @override
   Widget build(BuildContext context) {
@@ -41,7 +41,7 @@ class CategoryChips extends StatelessWidget {
                   borderRadius: BorderRadius.circular(20),
                   border: isSelected
                       ? null
-                      : Border.all(color: const Color(0xFFE2E8F0)),
+                      : Border.all(color: const Color(0xFFE8E2D9)),
                 ),
                 child: Text(
                   category,

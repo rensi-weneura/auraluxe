@@ -10,10 +10,7 @@ import 'widgets/auth_branding_header.dart';
 
 /// Startup splash screen with corner watermark accents and animated progress bar.
 class SplashScreen extends StatefulWidget {
-  const SplashScreen({
-    super.key,
-    this.authService,
-  });
+  const SplashScreen({super.key, this.authService});
 
   final AuthService? authService;
 
@@ -27,7 +24,7 @@ class _SplashScreenState extends State<SplashScreen>
   static const Color _taglineColor = Color(0xFF475569);
   static const Color _gold = Color(0xFFC68B59);
   static const Color _trackColor = Color(0xFFF3EAE0);
-  static const Duration _splashDuration = Duration(seconds: 5);
+  static const Duration _splashDuration = Duration(seconds: 2);
 
   late final AuthService _authService;
   late final AnimationController _entranceController;
@@ -38,7 +35,8 @@ class _SplashScreenState extends State<SplashScreen>
   @override
   void initState() {
     super.initState();
-    _authService = widget.authService ??
+    _authService =
+        widget.authService ??
         AuthRepository(
           apiClient: ApiClient(),
           storageService: SecureStorageService(),
@@ -88,9 +86,7 @@ class _SplashScreenState extends State<SplashScreen>
 
     if (session != null) {
       Navigator.of(context).pushReplacement(
-        MaterialPageRoute<void>(
-          builder: (_) => const MainShell(),
-        ),
+        MaterialPageRoute<void>(builder: (_) => const MainShell()),
       );
     } else {
       Navigator.of(context).pushReplacement(
@@ -98,9 +94,7 @@ class _SplashScreenState extends State<SplashScreen>
           builder: (routeContext) => LoginScreen(
             onLoginSuccess: (_) {
               Navigator.of(routeContext).pushReplacement(
-                MaterialPageRoute<void>(
-                  builder: (_) => const MainShell(),
-                ),
+                MaterialPageRoute<void>(builder: (_) => const MainShell()),
               );
             },
           ),
@@ -187,8 +181,8 @@ class _SplashScreenState extends State<SplashScreen>
                                   backgroundColor: _trackColor,
                                   valueColor:
                                       const AlwaysStoppedAnimation<Color>(
-                                    _gold,
-                                  ),
+                                        _gold,
+                                      ),
                                 );
                               },
                             ),

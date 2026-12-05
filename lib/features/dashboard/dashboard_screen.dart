@@ -12,19 +12,23 @@ class DashboardScreen extends StatefulWidget {
   const DashboardScreen({
     super.key,
     this.repository,
+    this.onViewAllOrders,
+    this.onLogout,
   });
 
   final DashboardRepository? repository;
+  final VoidCallback? onViewAllOrders;
+  final VoidCallback? onLogout;
 
   @override
   State<DashboardScreen> createState() => _DashboardScreenState();
 }
 
 class _DashboardScreenState extends State<DashboardScreen> {
-  static const Color _backgroundColor = Color(0xFFF5F7F8);
-  static const Color _teal = Color(0xFF087F8C);
+  static const Color _backgroundColor = Color(0xFFFAF8F5);
+  static const Color _teal = Color(0xFFC68A4D);
   static const Color _darkText = Color(0xFF202B36);
-  static const Color _mutedText = Color(0xFF64748B);
+  static const Color _mutedText = Color(0xFF5D6B78);
 
   late final DashboardRepository _repository;
 
@@ -74,17 +78,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: _backgroundColor,
-      body: SafeArea(
-        child: _buildBody(),
-      ),
+      body: SafeArea(child: _buildBody()),
     );
   }
 
   Widget _buildBody() {
     if (_isLoading && _data == null) {
-      return const Center(
-        child: CircularProgressIndicator(color: _teal),
-      );
+      return const Center(child: CircularProgressIndicator(color: _teal));
     }
 
     if (_errorMessage != null && _data == null) {
@@ -94,11 +94,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(
-                Icons.cloud_off_rounded,
-                size: 48,
-                color: _mutedText,
-              ),
+              const Icon(Icons.cloud_off_rounded, size: 48, color: _mutedText),
               const SizedBox(height: 12),
               Text(
                 _errorMessage!,
@@ -140,6 +136,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
             DashboardHeader(
               userName: _repository.activeUserName,
               companyName: data.companyName,
+              onRefresh: _loadDashboard,
+              onLogout: widget.onLogout,
             ),
             const SizedBox(height: 20),
             SummaryCards(data: data),
@@ -147,6 +145,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             RecentOrdersList(
               orders: data.recentOrders,
               currencySymbol: data.currencySymbol,
+              onViewAll: widget.onViewAllOrders,
             ),
           ],
         ),

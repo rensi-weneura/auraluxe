@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 class AuthTheme {
   AuthTheme._();
 
-  static const Color primaryTeal = Color(0xFF087F8C);
+  static const Color primaryTeal = Color(0xFFC68A4D);
   static const Color backgroundSoft = Color(0xFFF5F7F8);
   static const Color cardWhite = Color(0xFFFFFFFF);
   static const Color textDark = Color(0xFF202B36);

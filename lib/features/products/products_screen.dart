@@ -15,19 +15,21 @@ class ProductsScreen extends StatefulWidget {
   const ProductsScreen({
     super.key,
     this.repository,
+    this.onLogout,
   });
 
   final ProductsRepository? repository;
+  final VoidCallback? onLogout;
 
   @override
   State<ProductsScreen> createState() => _ProductsScreenState();
 }
 
 class _ProductsScreenState extends State<ProductsScreen> {
-  static const Color _backgroundColor = Color(0xFFF5F7F8);
+  static const Color _backgroundColor = Color(0xFFFAF8F5);
   static const Color _darkText = Color(0xFF202B36);
-  static const Color _mutedText = Color(0xFF64748B);
-  static const Color _teal = Color(0xFF087F8C);
+  static const Color _mutedText = Color(0xFF66737D);
+  static const Color _teal = Color(0xFFC68A48);
   static const String _allCategoryLabel = 'All';
 
   late final ProductsRepository _repository;
@@ -36,9 +38,11 @@ class _ProductsScreenState extends State<ProductsScreen> {
   String _searchQuery = '';
   String _selectedCategory = _allCategoryLabel;
   List<ProductCategory> _categories = const <ProductCategory>[];
+  List<Product> _allProducts = const <Product>[];
   List<Product> _products = const <Product>[];
   bool _isLoading = true;
   String? _errorMessage;
+  int _requestId = 0;
 
   @override
   void initState() {
@@ -95,7 +99,22 @@ class _ProductsScreenState extends State<ProductsScreen> {
     return labels;
   }
 
+  List<Product> _filterLocally(List<Product> source, String query, int? categId) {
+    final lowerQuery = query.toLowerCase();
+    return source.where((product) {
+      if (categId != null && product.categId != categId) return false;
+      if (lowerQuery.isEmpty) return true;
+      return product.name.toLowerCase().contains(lowerQuery) ||
+          (product.barcode ?? '').toLowerCase().contains(lowerQuery) ||
+          (product.defaultCode ?? '').toLowerCase().contains(lowerQuery);
+    }).toList();
+  }
+
   Future<void> _loadProducts({bool showLoader = false}) async {
+    final requestId = ++_requestId;
+    final query = _searchQuery.trim();
+    final categId = _selectedCategoryId;
+
     if (showLoader || _products.isEmpty) {
       setState(() {
         _isLoading = true;
@@ -105,23 +124,30 @@ class _ProductsScreenState extends State<ProductsScreen> {
 
     try {
       final page = await _repository.fetchProducts(
-        search: _searchQuery,
-        categId: _selectedCategoryId,
+        search: query,
+        categId: categId,
       );
-      if (!mounted) return;
+      if (!mounted || requestId != _requestId) return;
+
+      if (query.isEmpty && categId == null) {
+        _allProducts = page.products;
+      }
+
+      final source = _allProducts.isNotEmpty ? _allProducts : page.products;
+
       setState(() {
-        _products = page.products;
+        _products = _filterLocally(source, query, categId);
         _isLoading = false;
         _errorMessage = null;
       });
     } on ApiException catch (error) {
-      if (!mounted) return;
+      if (!mounted || requestId != _requestId) return;
       setState(() {
         _isLoading = false;
         _errorMessage = error.message;
       });
     } catch (_) {
-      if (!mounted) return;
+      if (!mounted || requestId != _requestId) return;
       setState(() {
         _isLoading = false;
         _errorMessage = 'Unable to load products. Please try again.';
@@ -132,8 +158,8 @@ class _ProductsScreenState extends State<ProductsScreen> {
   void _onSearchChanged(String value) {
     _searchQuery = value;
     _searchDebounce?.cancel();
-    _searchDebounce = Timer(const Duration(milliseconds: 400), () {
-      _loadProducts(showLoader: true);
+    _searchDebounce = Timer(const Duration(milliseconds: 300), () {
+      _loadProducts();
     });
   }
 
@@ -155,13 +181,19 @@ class _ProductsScreenState extends State<ProductsScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Products',
-                style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w700,
-                  color: _darkText,
-                ),
+              Row(
+                children: [
+                  const Expanded(
+                    child: Text(
+                      'Products',
+                      style: TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w700,
+                        color: _darkText,
+                      ),
+                    ),
+                  ),
+                ],
               ),
               const SizedBox(height: 16),
               ProductSearchBar(
@@ -265,12 +297,15 @@ class _ProductsScreenState extends State<ProductsScreen> {
           final product = _products[index];
           return ProductCard(
             product: product,
-            onTap: () {
-              Navigator.of(context).push(
+            onTap: () async {
+              await Navigator.of(context).push(
                 MaterialPageRoute<void>(
                   builder: (_) => ProductDetailScreen(product: product),
                 ),
               );
+              if (!mounted) return;
+              _allProducts = <Product>[];
+              _loadProducts();
             },
           );
         },

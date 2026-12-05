@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Rounded search input for filtering products by name.
+/// Rounded search input for filtering products by name or barcode.
 class ProductSearchBar extends StatelessWidget {
   const ProductSearchBar({
     super.key,
@@ -15,15 +15,9 @@ class ProductSearchBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x08000000),
-            blurRadius: 8,
-            offset: Offset(0, 2),
-          ),
-        ],
+        color: const Color(0xFFF1EFEA),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: const Color(0xFFE6E1D9)),
       ),
       child: TextField(
         controller: controller,
@@ -33,18 +27,18 @@ class ProductSearchBar extends StatelessWidget {
           color: Color(0xFF202B36),
         ),
         decoration: const InputDecoration(
-          hintText: 'Search products',
+          hintText: 'Search by name or barcode',
           hintStyle: TextStyle(
             fontSize: 14,
-            color: Color(0xFF94A3B8),
+            color: Color(0xFF8A969E),
           ),
           prefixIcon: Icon(
             Icons.search_rounded,
-            color: Color(0xFF64748B),
+            color: Color(0xFF66737D),
             size: 20,
           ),
           border: InputBorder.none,
-          contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 13),
         ),
       ),
     );

@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/network/api_exceptions.dart';
 import 'data/products_repository.dart';
 import 'models/product_models.dart';
+import 'widgets/transfer_display_sheet.dart';
 
 /// Read-only product detail screen backed by `GET /api/sales/products/<id>`.
 class ProductDetailScreen extends StatefulWidget {
@@ -23,16 +24,20 @@ class ProductDetailScreen extends StatefulWidget {
 }
 
 class _ProductDetailScreenState extends State<ProductDetailScreen> {
-  static const Color _backgroundColor = Color(0xFFF5F7F8);
+  static const Color _backgroundColor = Color(0xFFFAF8F5);
   static const Color _darkText = Color(0xFF202B36);
-  static const Color _mutedText = Color(0xFF64748B);
-  static const Color _teal = Color(0xFF087F8C);
-  static const Color _lightTeal = Color(0xFFE6F4F5);
+  static const Color _bodyText = Color(0xFF45535E);
+  static const Color _mutedText = Color(0xFF66737D);
+  static const Color _teal = Color(0xFFC68A48);
+  static const Color _lightTeal = Color(0xFFFAF1E6);
 
   late final ProductsRepository _repository;
 
   ProductDetail? _detail;
   bool _isLoading = true;
+  bool _isOnDisplay = false;
+  double _displayCount = 0.0;
+  bool _isDisplayBusy = false;
   String? _errorMessage;
 
   @override
@@ -42,17 +47,27 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     _loadDetail();
   }
 
-  Future<void> _loadDetail() async {
-    setState(() {
-      _isLoading = true;
-      _errorMessage = null;
-    });
+  Future<void> _loadDetail({bool showFullLoader = true}) async {
+    if (showFullLoader) {
+      setState(() {
+        _isLoading = true;
+        _errorMessage = null;
+      });
+    }
 
     try {
       final detail = await _repository.fetchProductDetail(widget.product.id);
+      DisplayWizardData? wizard;
+      try {
+        wizard = await _repository.fetchDisplayWizard(widget.product.id);
+      } catch (_) {
+        wizard = null;
+      }
       if (!mounted) return;
       setState(() {
         _detail = detail;
+        _isOnDisplay = wizard?.isDisplay ?? detail.isDisplay;
+        _displayCount = wizard?.displayCurrentQty ?? 0.0;
         _isLoading = false;
       });
     } on ApiException catch (error) {
@@ -67,6 +82,93 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         _isLoading = false;
         _errorMessage = 'Unable to load product details. Please try again.';
       });
+    }
+  }
+
+  Future<void> _toggleDisplay(bool value, ProductDetail detail) async {
+    if (_isDisplayBusy) return;
+
+    if (!value) {
+      setState(() => _isDisplayBusy = true);
+      try {
+        final result = await _repository.deactivateDisplay(detail.id);
+        if (!mounted) return;
+        setState(() {
+          if (result.product != null) {
+            _detail = result.product;
+          }
+          _isOnDisplay = false;
+          _isDisplayBusy = false;
+        });
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Display set to Inactive.')),
+        );
+      } on ApiException catch (error) {
+        if (!mounted) return;
+        setState(() => _isDisplayBusy = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(error.message)),
+        );
+      } catch (_) {
+        if (!mounted) return;
+        setState(() => _isDisplayBusy = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Failed to update display status.')),
+        );
+      }
+      return;
+    }
+
+    setState(() => _isDisplayBusy = true);
+    try {
+      final wizard = await _repository.fetchDisplayWizard(detail.id);
+      if (!mounted) return;
+      setState(() => _isDisplayBusy = false);
+
+      final result = await showModalBottomSheet<DisplaySaveResult>(
+        context: context,
+        isScrollControlled: true,
+        backgroundColor: Colors.transparent,
+        builder: (BuildContext sheetContext) => TransferDisplaySheet(
+          productId: detail.id,
+          initialWizard: wizard,
+          repository: _repository,
+        ),
+      );
+
+      if (result == null || !mounted) return;
+
+      if (result.product != null) {
+        setState(() {
+          _detail = result.product;
+          _isOnDisplay = true;
+        });
+      }
+      await _loadDetail(showFullLoader: false);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            result.requiresLotSerial
+                ? 'Internal transfer created for lot/serial assignment and Display set to Active.'
+                : 'Stock transferred to Display and Display set to Active.',
+          ),
+        ),
+      );
+    } on ApiException catch (error) {
+      if (!mounted) return;
+      setState(() => _isDisplayBusy = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(error.message)),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _isDisplayBusy = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Unable to load Transfer Stock to Display wizard.'),
+        ),
+      );
     }
   }
 
@@ -196,20 +298,20 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                       Text(
                         detail.name,
                         style: const TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.w700,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w600,
                           color: _darkText,
                         ),
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 10),
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
                           Text(
                             _formatIndianCurrency(detail.listPrice.round()),
                             style: const TextStyle(
-                              fontSize: 24,
-                              fontWeight: FontWeight.w700,
+                              fontSize: 21,
+                              fontWeight: FontWeight.w600,
                               color: _teal,
                             ),
                           ),
@@ -232,14 +334,49 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                 ),
                 const SizedBox(height: 12),
 
-                // Stock Card: On Hand, Forecasted, Free
+                // Stock Card: On Hand, Forecasted, Free, Display
                 _DetailCard(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const _SectionTitle(
-                        icon: Icons.inventory_outlined,
-                        title: 'Stock',
+                      Row(
+                        children: [
+                          const Expanded(
+                            child: _SectionTitle(
+                              icon: Icons.inventory_outlined,
+                              title: 'Stock',
+                            ),
+                          ),
+                          const Text(
+                            'Display',
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w500,
+                              color: _mutedText,
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          if (_isDisplayBusy)
+                            const Padding(
+                              padding: EdgeInsets.symmetric(horizontal: 12),
+                              child: SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: _teal,
+                                ),
+                              ),
+                            )
+                          else
+                            Switch.adaptive(
+                              key: const Key('stock_display_toggle'),
+                              value: _isOnDisplay,
+                              activeTrackColor: _teal,
+                              onChanged: (bool value) =>
+                                  _toggleDisplay(value, detail),
+                            ),
+                        ],
                       ),
                       const SizedBox(height: 12),
                       Row(
@@ -259,6 +396,12 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                           _StockStatTile(
                             label: 'Free',
                             value: _formatQty(detail.freeQty),
+                            unit: unitText,
+                          ),
+                          const _VerticalDivider(),
+                          _StockStatTile(
+                            label: 'Display',
+                            value: _formatQty(_displayCount),
                             unit: unitText,
                           ),
                         ],
@@ -435,8 +578,8 @@ class _ProductImageBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      height: 220,
-      color: const Color(0xFFEDF1F5),
+      height: 210,
+      color: const Color(0xFFF3EFEA),
       child: imageBytes != null
           ? Image.memory(
               imageBytes!,
@@ -472,9 +615,10 @@ class _DetailCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFF0ECE6)),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x0A000000),
+            color: Color(0x08000000),
             blurRadius: 8,
             offset: Offset(0, 2),
           ),
@@ -507,8 +651,8 @@ class _SectionTitle extends StatelessWidget {
         Text(
           title,
           style: const TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w700,
+            fontSize: 15,
+            fontWeight: FontWeight.w600,
             color: _ProductDetailScreenState._darkText,
           ),
         ),
@@ -550,8 +694,8 @@ class _StockStatTile extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
+              fontSize: 17,
+              fontWeight: FontWeight.w600,
               color: _ProductDetailScreenState._darkText,
             ),
           ),
@@ -578,7 +722,7 @@ class _VerticalDivider extends StatelessWidget {
     return Container(
       width: 1,
       height: 44,
-      margin: const EdgeInsets.symmetric(horizontal: 10),
+      margin: const EdgeInsets.symmetric(horizontal: 8),
       color: const Color(0xFFE2E8F0),
     );
   }
@@ -622,8 +766,8 @@ class _KeyValueRow extends StatelessWidget {
                   textAlign: TextAlign.right,
                   style: const TextStyle(
                     fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: _ProductDetailScreenState._darkText,
+                    fontWeight: FontWeight.w500,
+                    color: _ProductDetailScreenState._bodyText,
                   ),
                 ),
               ),
@@ -696,16 +840,16 @@ class _InfoChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: const Color(0xFFF1F5F9),
+        color: const Color(0xFFFAF8F5),
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        border: Border.all(color: const Color(0xFFE8E2D9)),
       ),
       child: Text(
         label,
         style: const TextStyle(
           fontSize: 12,
-          fontWeight: FontWeight.w600,
-          color: _ProductDetailScreenState._darkText,
+          fontWeight: FontWeight.w500,
+          color: _ProductDetailScreenState._bodyText,
         ),
       ),
     );
@@ -808,7 +952,7 @@ class _StockStatusBadge extends StatelessWidget {
     switch (status) {
       case 'In Stock':
         backgroundColor = const Color(0xFFE6F7ED);
-        textColor = const Color(0xFF15803D);
+        textColor = const Color(0xFF168653);
       case 'Low Stock':
         backgroundColor = const Color(0xFFFEF3C7);
         textColor = const Color(0xFFB45309);

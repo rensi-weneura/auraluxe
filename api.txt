@@ -1,0 +1,270 @@
+   @http.route('/api/sales/products/<int:product_id>/display', type='http', auth='none', methods=['GET', 'OPTIONS'], csrf=False)
+    def get_product_display_wizard(self, product_id, **kwargs):
+        """Return pre-filled Transfer Stock to Display wizard data, live quantities, and location/type options."""
+        if request.httprequest.method == 'OPTIONS':
+            return self.options_handler()
+        try:
+            user, err = self._authenticate_request(optional=False)
+            if err:
+                return err
+
+            default_variant, tmpl = self._resolve_product_and_template(product_id)
+            if not tmpl or not tmpl.exists():
+                return json_response(status="error", message=f"Product ID {product_id} not found.", code=404)
+
+            if 'is_display' not in tmpl._fields or 'product.display.transfer.wizard' not in request.env:
+                return json_response(
+                    status="error",
+                    message="Product Display module (rg_product_display) is not installed.",
+                    code=400,
+                )
+
+            data = self._get_request_data()
+            cid = safe_int(data.get('company_id') or kwargs.get('company_id')) or self._get_active_company_id(user) or request.env.company.id
+            ctx_data, resolve_err = self._resolve_display_wizard_inputs(tmpl, default_variant, cid, data, kwargs)
+            if resolve_err:
+                return json_response(status="error", message=resolve_err, code=400)
+
+            tmpl_env = ctx_data['tmpl']
+            variant = ctx_data['variant']
+            source_loc = ctx_data['source_loc']
+            dest_loc = ctx_data['dest_loc']
+            picking_type = ctx_data['picking_type']
+
+            available_qty = safe_float(variant.with_context(location=source_loc.id).free_qty) if (source_loc and source_loc.exists()) else 0.0
+            display_current_qty = safe_float(variant.with_context(location=dest_loc.id).qty_available) if (dest_loc and dest_loc.exists()) else 0.0
+
+            locations = request.env['stock.location'].sudo().search([
+                ('usage', '=', 'internal'),
+                ('company_id', 'in', [cid, False]),
+            ], order='complete_name asc')
+            picking_types = request.env['stock.picking.type'].sudo().search([
+                ('code', '=', 'internal'),
+                ('company_id', 'in', [cid, False]),
+            ], order='sequence asc, name asc')
+
+            is_storable = bool(getattr(variant, 'is_storable', False))
+            warning = "" if is_storable else f"Please enable 'Track Inventory' on '{variant.display_name}' before transferring stock to Display."
+
+            result = {
+                'product_tmpl_id': tmpl_env.id,
+                'product_id': variant.id,
+                'product_name': variant.display_name or tmpl_env.display_name or '',
+                'product_variant_count': len(tmpl_env.product_variant_ids),
+                'is_display': bool(tmpl_env.is_display),
+                'is_storable': is_storable,
+                'can_transfer': is_storable,
+                'warning': warning,
+                'tracking': getattr(variant, 'tracking', 'none') or 'none',
+                'uom_id': variant.uom_id.id if variant.uom_id else False,
+                'uom_name': variant.uom_id.name if variant.uom_id else '',
+                'quantity': 1.0,
+                'company_id': cid,
+                'picking_type_id': picking_type.id if picking_type and picking_type.exists() else False,
+                'picking_type_name': picking_type.display_name if picking_type and picking_type.exists() else '',
+                'location_id': source_loc.id if source_loc and source_loc.exists() else False,
+                'location_name': source_loc.complete_name if source_loc and source_loc.exists() else '',
+                'location_dest_id': dest_loc.id if dest_loc and dest_loc.exists() else False,
+                'location_dest_name': dest_loc.complete_name if dest_loc and dest_loc.exists() else '',
+                'available_qty': available_qty,
+                'display_current_qty': display_current_qty,
+                'variants': [{
+                    'id': v.id,
+                    'name': v.display_name or v.name or '',
+                    'uom_id': v.uom_id.id if v.uom_id else False,
+                    'uom_name': v.uom_id.name if v.uom_id else '',
+                    'tracking': getattr(v, 'tracking', 'none') or 'none',
+                    'is_storable': bool(getattr(v, 'is_storable', False)),
+                } for v in tmpl_env.product_variant_ids if v.exists()],
+                'picking_types': [{
+                    'id': pt.id,
+                    'name': pt.display_name or pt.name or '',
+                } for pt in picking_types if pt.exists()],
+                'locations': [{
+                    'id': loc.id,
+                    'name': loc.name or '',
+                    'complete_name': loc.complete_name or loc.name or '',
+                } for loc in locations if loc.exists()],
+            }
+            return json_response(status="success", data=result)
+        except Exception as e:
+            _logger.exception("Error loading display wizard for product %s", product_id)
+            return json_response(status="error", message=f"Failed to load display wizard: {str(e)}", code=500)
+
+
+
+@http.route(['/api/sales/products/<int:product_id>/display', '/api/sales/products/<int:product_id>/display/transfer'], type='http', auth='none', methods=['POST', 'OPTIONS'], csrf=False)
+    def save_product_display(self, product_id, **kwargs):
+        """Activate Display via internal stock transfer wizard, or set Display to Inactive when is_display=false."""
+        if request.httprequest.method == 'OPTIONS':
+            return self.options_handler()
+        try:
+            user, err = self._authenticate_request(optional=False)
+            if err:
+                return err
+
+            default_variant, tmpl = self._resolve_product_and_template(product_id)
+            if not tmpl or not tmpl.exists():
+                return json_response(status="error", message=f"Product ID {product_id} not found.", code=404)
+
+            if 'is_display' not in tmpl._fields or 'product.display.transfer.wizard' not in request.env:
+                return json_response(
+                    status="error",
+                    message="Product Display module (rg_product_display) is not installed.",
+                    code=400,
+                )
+
+            data = self._get_request_data()
+            cid = safe_int(data.get('company_id') or kwargs.get('company_id')) or self._get_active_company_id(user) or request.env.company.id
+
+            if 'is_display' in data:
+                raw_flag = data.get('is_display')
+                if raw_flag is False or str(raw_flag).strip().lower() in ('false', '0', 'no'):
+                    tmpl.sudo().with_company(cid).write({'is_display': False})
+                    if hasattr(request.env, 'cr') and request.env.cr:
+                        request.env.cr.commit()
+                    return json_response(
+                        status="success",
+                        data={'product': self._format_product_template(tmpl.sudo().with_company(cid), detail=True)},
+                        message="Display set to Inactive.",
+                    )
+
+            ctx_data, resolve_err = self._resolve_display_wizard_inputs(tmpl, default_variant, cid, data, kwargs)
+            if resolve_err:
+                return json_response(status="error", message=resolve_err, code=400)
+
+            variant = ctx_data['variant']
+            source_loc = ctx_data['source_loc']
+            dest_loc = ctx_data['dest_loc']
+            picking_type = ctx_data['picking_type']
+
+            if not picking_type or not picking_type.exists():
+                return json_response(status="error", message="Internal Operation Type is required.", code=400)
+            if not source_loc or not source_loc.exists():
+                return json_response(status="error", message="Source Location is required.", code=400)
+            if not dest_loc or not dest_loc.exists():
+                return json_response(status="error", message="Destination Location (WH/Display) is required.", code=400)
+
+            quantity = safe_float(data.get('quantity'), 1.0) if 'quantity' in data else 1.0
+
+            with request.env.cr.savepoint():
+                wiz = request.env['product.display.transfer.wizard'].sudo().with_company(cid).create({
+                    'product_tmpl_id': tmpl.id,
+                    'product_id': variant.id,
+                    'company_id': cid,
+                    'picking_type_id': picking_type.id,
+                    'location_id': source_loc.id,
+                    'location_dest_id': dest_loc.id,
+                    'quantity': quantity,
+                })
+                action_res = wiz.action_confirm_transfer()
+
+            picking = None
+            if isinstance(action_res, dict) and action_res.get('res_model') == 'stock.picking' and action_res.get('res_id'):
+                picking = request.env['stock.picking'].sudo().browse(action_res['res_id'])
+            else:
+                picking = request.env['stock.picking'].sudo().search([
+                    ('picking_type_id', '=', picking_type.id),
+                    ('location_id', '=', source_loc.id),
+                    ('location_dest_id', '=', dest_loc.id),
+                    ('company_id', '=', cid),
+                    ('origin', 'ilike', variant.display_name),
+                ], order='id desc', limit=1)
+
+            if hasattr(request.env, 'cr') and request.env.cr:
+                request.env.cr.commit()
+
+            tmpl_refreshed = tmpl.sudo().with_company(cid)
+            if hasattr(tmpl_refreshed, 'invalidate_recordset'):
+                tmpl_refreshed.invalidate_recordset()
+
+            requires_lot_serial = bool(getattr(variant, 'tracking', 'none') != 'none')
+            msg = (
+                f"Internal transfer {picking.name} created for lot/serial assignment and Display set to Active."
+                if requires_lot_serial and picking and picking.exists()
+                else f"Transferred {quantity} {variant.uom_id.name or ''} to {dest_loc.complete_name} and set Display to Active."
+            )
+
+            return json_response(
+                status="success",
+                data={
+                    'product': self._format_product_template(tmpl_refreshed, detail=True),
+                    'picking': {
+                        'id': picking.id,
+                        'name': picking.name,
+                        'state': picking.state,
+                    } if picking and picking.exists() else None,
+                    'requires_lot_serial': requires_lot_serial,
+                },
+                message=msg,
+            )
+        except (UserError, ValidationError) as ue:
+            if hasattr(request.env, 'cr') and request.env.cr:
+                request.env.cr.rollback()
+            return json_response(status="error", message=str(ue), code=400)
+        except Exception as e:
+            if hasattr(request.env, 'cr') and request.env.cr:
+                request.env.cr.rollback()
+            _logger.exception("Error in save_product_display for product %s", product_id)
+            return json_response(status="error", message=f"Failed to update display: {str(e)}", code=500)
+
+def _resolve_display_wizard_inputs(self, tmpl, default_variant, cid, data, kwargs):
+        """Resolve variant, picking type, source location, and destination location for Display transfer."""
+        tmpl_env = tmpl.sudo().with_company(cid)
+
+        variant_id = safe_int(
+            data.get('variant_id') or kwargs.get('variant_id') or
+            data.get('product_id') or kwargs.get('product_id')
+        )
+        if variant_id:
+            variant = request.env['product.product'].sudo().browse(variant_id)
+            if not variant.exists() or variant.product_tmpl_id.id != tmpl.id:
+                return None, "Selected variant does not belong to this product."
+        else:
+            variant = default_variant or tmpl_env.product_variant_id or tmpl_env.product_variant_ids[:1]
+
+        if not variant or not variant.exists():
+            return None, "Product variant not found."
+
+        default_source_loc, default_dest = tmpl_env._get_default_display_locations()
+        default_dest_loc = tmpl_env.display_location_id or default_dest
+        default_picking_type = request.env['stock.picking.type'].sudo().search([
+            ('code', '=', 'internal'),
+            ('company_id', 'in', [cid, False]),
+        ], order='sequence asc, id asc', limit=1)
+
+        Location = request.env['stock.location'].sudo()
+        PickingType = request.env['stock.picking.type'].sudo()
+
+        loc_id = safe_int(data.get('location_id') or kwargs.get('location_id'))
+        if loc_id:
+            source_loc = Location.browse(loc_id)
+            if not source_loc.exists() or source_loc.usage != 'internal':
+                return None, "Invalid Source Location."
+        else:
+            source_loc = default_source_loc
+
+        dest_id = safe_int(data.get('location_dest_id') or kwargs.get('location_dest_id'))
+        if dest_id:
+            dest_loc = Location.browse(dest_id)
+            if not dest_loc.exists() or dest_loc.usage != 'internal':
+                return None, "Invalid Destination Location."
+        else:
+            dest_loc = default_dest_loc
+
+        pt_id = safe_int(data.get('picking_type_id') or kwargs.get('picking_type_id'))
+        if pt_id:
+            picking_type = PickingType.browse(pt_id)
+            if not picking_type.exists() or picking_type.code != 'internal':
+                return None, "Invalid Operation Type."
+        else:
+            picking_type = default_picking_type
+
+        return {
+            'tmpl': tmpl_env,
+            'variant': variant.sudo().with_company(cid),
+            'source_loc': source_loc,
+            'dest_loc': dest_loc,
+            'picking_type': picking_type,
+        }, None
+

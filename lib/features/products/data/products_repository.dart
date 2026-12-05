@@ -80,4 +80,77 @@ class ProductsRepository {
         .where((ProductCategory c) => c.id > 0 && c.name.isNotEmpty)
         .toList();
   }
+
+  Future<DisplayWizardData> fetchDisplayWizard(
+    int productId, {
+    int? variantId,
+    int? locationId,
+    int? locationDestId,
+    int? pickingTypeId,
+  }) async {
+    await _ensureAuthenticated();
+
+    final Map<String, String> query = <String, String>{};
+    if (variantId != null && variantId > 0) {
+      query['variant_id'] = variantId.toString();
+    }
+    if (locationId != null && locationId > 0) {
+      query['location_id'] = locationId.toString();
+    }
+    if (locationDestId != null && locationDestId > 0) {
+      query['location_dest_id'] = locationDestId.toString();
+    }
+    if (pickingTypeId != null && pickingTypeId > 0) {
+      query['picking_type_id'] = pickingTypeId.toString();
+    }
+
+    final dynamic data = await _apiClient.get(
+      ApiEndpoints.productDisplay(productId),
+      queryParameters: query.isEmpty ? null : query,
+    );
+    return DisplayWizardData.fromJson(ApiJson.asMap(data));
+  }
+
+  Future<DisplaySaveResult> deactivateDisplay(int productId) async {
+    await _ensureAuthenticated();
+
+    final dynamic data = await _apiClient.post(
+      ApiEndpoints.productDisplay(productId),
+      body: <String, dynamic>{'is_display': false},
+    );
+    return DisplaySaveResult.fromJson(ApiJson.asMap(data));
+  }
+
+  Future<DisplaySaveResult> transferStockToDisplay({
+    required int productId,
+    int? variantId,
+    int? pickingTypeId,
+    int? locationId,
+    int? locationDestId,
+    double quantity = 1.0,
+  }) async {
+    await _ensureAuthenticated();
+
+    final Map<String, dynamic> body = <String, dynamic>{
+      'quantity': quantity,
+    };
+    if (variantId != null && variantId > 0) {
+      body['product_id'] = variantId;
+    }
+    if (pickingTypeId != null && pickingTypeId > 0) {
+      body['picking_type_id'] = pickingTypeId;
+    }
+    if (locationId != null && locationId > 0) {
+      body['location_id'] = locationId;
+    }
+    if (locationDestId != null && locationDestId > 0) {
+      body['location_dest_id'] = locationDestId;
+    }
+
+    final dynamic data = await _apiClient.post(
+      ApiEndpoints.productDisplay(productId),
+      body: body,
+    );
+    return DisplaySaveResult.fromJson(ApiJson.asMap(data));
+  }
 }
