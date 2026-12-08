@@ -175,23 +175,21 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final List<String> databases = _authService.availableDatabases;
-    final double screenHeight = MediaQuery.sizeOf(context).height;
-    final double bannerHeight = (screenHeight * 0.45).clamp(240.0, 380.0);
-    final double topGap = (screenHeight * 0.27).clamp(165.0, 260.0);
+    final Size screenSize = MediaQuery.sizeOf(context);
+    final bool isWide = screenSize.width >= 600;
+    final double topGap = (screenSize.height * (isWide ? 0.32 : 0.27))
+        .clamp(150.0, 340.0);
 
     return Scaffold(
       backgroundColor: const Color(0xFFFAF3EB),
       body: Stack(
+        fit: StackFit.expand,
         children: [
-          Positioned(
-            top: -90,
-            left: 0,
-            right: 0,
-            // height: bannerHeight,
+          Positioned.fill(
             child: Image.asset(
               'assets/images/Aura-Living-Room-Elegance.png',
               fit: BoxFit.cover,
-              alignment: Alignment.center,
+              alignment: Alignment.topCenter,
             ),
           ),
           SafeArea(
@@ -199,7 +197,12 @@ class _LoginScreenState extends State<LoginScreen> {
             child: Align(
               alignment: Alignment.bottomCenter,
               child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(3, 0, 3, 0),
+                padding: EdgeInsets.fromLTRB(
+                  isWide ? 24 : 3,
+                  0,
+                  isWide ? 24 : 3,
+                  isWide ? 24 : 0,
+                ),
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 440),
                   child: Column(

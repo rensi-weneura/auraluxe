@@ -368,23 +368,18 @@ class _SalesOrdersScreenState extends State<SalesOrdersScreen> {
         child: const Icon(Icons.add),
       ),
       body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 720),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (_isActionBusy)
-                  const LinearProgressIndicator(
-                    minHeight: 2,
-                    color: SalesOrderTheme.primaryTeal,
-                    backgroundColor: SalesOrderTheme.primaryTealTint,
-                  ),
-                _buildSearchAndFilters(),
-                Expanded(child: _buildOrdersList()),
-              ],
-            ),
-          ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (_isActionBusy)
+              const LinearProgressIndicator(
+                minHeight: 2,
+                color: SalesOrderTheme.primaryTeal,
+                backgroundColor: SalesOrderTheme.primaryTealTint,
+              ),
+            _buildSearchAndFilters(),
+            Expanded(child: _buildOrdersList()),
+          ],
         ),
       ),
     );

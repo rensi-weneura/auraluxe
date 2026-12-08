@@ -43,6 +43,7 @@ class ProductLineBottomSheet extends StatefulWidget {
       isDismissible: true,
       enableDrag: true,
       backgroundColor: Colors.transparent,
+      constraints: const BoxConstraints(maxWidth: double.infinity),
       builder: (BuildContext sheetContext) {
         return ProductLineBottomSheet(
           products: products,
@@ -225,14 +226,12 @@ class _ProductLineBottomSheetState extends State<ProductLineBottomSheet> {
 
     return Padding(
       padding: EdgeInsets.only(bottom: viewInsetsBottom),
-      child: Center(
-        heightFactor: 1.0,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            maxWidth: 640,
-            maxHeight: maxSheetHeight,
-          ),
-          child: Material(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxWidth: double.infinity,
+          maxHeight: maxSheetHeight,
+        ),
+        child: Material(
             key: const Key('product_line_bottom_sheet'),
             color: SalesOrderTheme.cardWhite,
             shape: const RoundedRectangleBorder(
@@ -541,7 +540,6 @@ class _ProductLineBottomSheetState extends State<ProductLineBottomSheet> {
             ),
           ),
         ),
-      ),
     );
   }
 }

@@ -56,18 +56,30 @@ class SummaryCards extends StatelessWidget {
       ),
     ];
 
-    return Row(
-      children: [
-        for (int i = 0; i < items.length; i++) ...[
-          if (i > 0) const SizedBox(width: 8),
-          Expanded(
-            child: AspectRatio(
-              aspectRatio: 0.9,
-              child: _SummaryCard(item: items[i]),
-            ),
-          ),
-        ],
-      ],
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        final bool isWide = constraints.maxWidth >= 600;
+        final double gap = isWide ? 14 : 8;
+
+        return Row(
+          children: [
+            for (int i = 0; i < items.length; i++) ...[
+              if (i > 0) SizedBox(width: gap),
+              Expanded(
+                child: isWide
+                    ? SizedBox(
+                        height: 120,
+                        child: _SummaryCard(item: items[i], isWide: true),
+                      )
+                    : AspectRatio(
+                        aspectRatio: 0.9,
+                        child: _SummaryCard(item: items[i]),
+                      ),
+              ),
+            ],
+          ],
+        );
+      },
     );
   }
 }
@@ -91,14 +103,18 @@ class _SummaryCardItem {
 }
 
 class _SummaryCard extends StatelessWidget {
-  const _SummaryCard({required this.item});
+  const _SummaryCard({
+    required this.item,
+    this.isWide = false,
+  });
 
   final _SummaryCardItem item;
+  final bool isWide;
 
   @override
   Widget build(BuildContext context) {
     return GlassCard(
-      padding: const EdgeInsets.all(10),
+      padding: EdgeInsets.all(isWide ? 14 : 10),
       borderRadius: 16,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

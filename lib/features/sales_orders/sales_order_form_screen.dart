@@ -320,6 +320,7 @@ class _SalesOrderFormScreenState extends State<SalesOrderFormScreen> {
     final String? choice = await showModalBottomSheet<String>(
       context: context,
       backgroundColor: SalesOrderTheme.cardWhite,
+      constraints: const BoxConstraints(maxWidth: double.infinity),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -620,17 +621,13 @@ class _SalesOrderFormScreenState extends State<SalesOrderFormScreen> {
       ),
       body: SafeArea(
         top: false,
-        child: Align(
-          alignment: Alignment.topCenter,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 640),
-            child: _isLoadingFormData
-                ? const Center(
-                    child: CircularProgressIndicator(
-                      color: SalesOrderTheme.primaryTeal,
-                    ),
-                  )
-                : Form(
+        child: _isLoadingFormData
+            ? const Center(
+                child: CircularProgressIndicator(
+                  color: SalesOrderTheme.primaryTeal,
+                ),
+              )
+            : Form(
                     key: _formKey,
                     child: SingleChildScrollView(
                       padding: const EdgeInsets.fromLTRB(16, 10, 16, 20),
@@ -777,8 +774,6 @@ class _SalesOrderFormScreenState extends State<SalesOrderFormScreen> {
                       ),
                     ),
                   ),
-          ),
-        ),
       ),
       bottomNavigationBar: _isLoadingFormData ? null : _buildStickyBottomBar(),
     );

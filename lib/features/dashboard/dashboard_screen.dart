@@ -144,29 +144,53 @@ class _DashboardScreenState extends State<DashboardScreen> {
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                DashboardHeader(
-                  userName: _repository.activeUserName,
-                  companyName: data.companyName,
-                  onRefresh: _loadDashboard,
-                  onLogout: widget.onLogout,
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 1200),
+                child: LayoutBuilder(
+                  builder: (BuildContext context, BoxConstraints constraints) {
+                    final bool isWide = constraints.maxWidth >= 860;
+                    final Widget trendCard = SalesTrendCard(
+                      salesTrend: data.salesTrend,
+                      currencySymbol: data.currencySymbol,
+                    );
+                    final Widget recentOrders = RecentOrdersList(
+                      orders: data.recentOrders,
+                      currencySymbol: data.currencySymbol,
+                      onViewAll: widget.onViewAllOrders,
+                    );
+
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        DashboardHeader(
+                          userName: _repository.activeUserName,
+                          companyName: data.companyName,
+                          onRefresh: _loadDashboard,
+                          onLogout: widget.onLogout,
+                        ),
+                        const SizedBox(height: 20),
+                        SummaryCards(data: data),
+                        const SizedBox(height: 16),
+                        if (isWide)
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(flex: 3, child: trendCard),
+                              const SizedBox(width: 20),
+                              Expanded(flex: 2, child: recentOrders),
+                            ],
+                          )
+                        else ...[
+                          trendCard,
+                          const SizedBox(height: 20),
+                          recentOrders,
+                        ],
+                      ],
+                    );
+                  },
                 ),
-                const SizedBox(height: 20),
-                SummaryCards(data: data),
-                const SizedBox(height: 16),
-                SalesTrendCard(
-                  salesTrend: data.salesTrend,
-                  currencySymbol: data.currencySymbol,
-                ),
-                const SizedBox(height: 20),
-                RecentOrdersList(
-                  orders: data.recentOrders,
-                  currencySymbol: data.currencySymbol,
-                  onViewAll: widget.onViewAllOrders,
-                ),
-              ],
+              ),
             ),
           ),
         ),
