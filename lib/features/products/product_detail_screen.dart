@@ -116,9 +116,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
       } on ApiException catch (error) {
         if (!mounted) return;
         setState(() => _isDisplayBusy = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(error.message)),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(error.message)));
       } catch (_) {
         if (!mounted) return;
         setState(() => _isDisplayBusy = false);
@@ -170,9 +169,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     } on ApiException catch (error) {
       if (!mounted) return;
       setState(() => _isDisplayBusy = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.message)),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(error.message)));
     } catch (_) {
       if (!mounted) return;
       setState(() => _isDisplayBusy = false);
@@ -189,10 +187,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     final Product target = _detail ?? widget.product;
     final bool? updated = await Navigator.of(context).push<bool>(
       MaterialPageRoute<bool>(
-        builder: (_) => AddProductScreen(
-          repository: _repository,
-          existingProduct: target,
-        ),
+        builder: (_) =>
+            AddProductScreen(repository: _repository, existingProduct: target),
       ),
     );
     if (updated == true && mounted) {
@@ -231,9 +227,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
 
   Widget _buildBody() {
     if (_isLoading) {
-      return const Center(
-        child: CircularProgressIndicator(color: _teal),
-      );
+      return const Center(child: CircularProgressIndicator(color: _teal));
     }
 
     if (_errorMessage != null) {
@@ -243,11 +237,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(
-                Icons.cloud_off_rounded,
-                size: 48,
-                color: _mutedText,
-              ),
+              const Icon(Icons.cloud_off_rounded, size: 48, color: _mutedText),
               const SizedBox(height: 12),
               Text(
                 _errorMessage!,
@@ -283,8 +273,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     final barcodeText = detail.barcode ?? 'N/A';
     final unitText = detail.uomName ?? 'Units';
     final typeText = _formatProductType(detail.type);
-    final descriptionText =
-        detail.description ?? 'No description available.';
+    final descriptionText = detail.description ?? 'No description available.';
 
     return SingleChildScrollView(
       child: Column(
@@ -424,7 +413,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                           ),
                           const _VerticalDivider(),
                           _StockStatTile(
-                            label: 'Forecasted',
+                            label: 'Forecast',
                             value: _formatQty(detail.virtualAvailable),
                             unit: unitText,
                           ),
@@ -437,7 +426,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                           const _VerticalDivider(),
                           _StockStatTile(
                             label: 'Display',
-                            value: _formatQty(_isOnDisplay ? _displayCount : 0.0),
+                            value: _formatQty(
+                              _isOnDisplay ? _displayCount : 0.0,
+                            ),
                             unit: unitText,
                           ),
                         ],
@@ -463,8 +454,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                       _KeyValueRow(label: 'Barcode', value: barcodeText),
                       _KeyValueRow(
                         label: 'Cost Price',
-                        value:
-                            _formatIndianCurrency(detail.standardPrice.round()),
+                        value: _formatIndianCurrency(
+                          detail.standardPrice.round(),
+                        ),
                         showDivider: false,
                       ),
                       const SizedBox(height: 12),
@@ -500,10 +492,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                         title: 'Taxes',
                       ),
                       const SizedBox(height: 12),
-                      _TaxGroup(
-                        title: 'Customer Taxes',
-                        taxes: detail.taxesId,
-                      ),
+                      _TaxGroup(title: 'Customer Taxes', taxes: detail.taxesId),
                       const SizedBox(height: 12),
                       _TaxGroup(
                         title: 'Vendor Taxes',
@@ -527,10 +516,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                       if (detail.variants.isEmpty)
                         const Text(
                           'No variants available.',
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: _mutedText,
-                          ),
+                          style: TextStyle(fontSize: 13, color: _mutedText),
                         )
                       else
                         Column(
@@ -666,10 +652,7 @@ class _DetailCard extends StatelessWidget {
 }
 
 class _SectionTitle extends StatelessWidget {
-  const _SectionTitle({
-    required this.icon,
-    required this.title,
-  });
+  const _SectionTitle({required this.icon, required this.title});
 
   final IconData icon;
   final String title;
@@ -678,11 +661,7 @@ class _SectionTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Icon(
-          icon,
-          size: 18,
-          color: _ProductDetailScreenState._teal,
-        ),
+        Icon(icon, size: 18, color: _ProductDetailScreenState._teal),
         const SizedBox(width: 8),
         Text(
           title,
@@ -811,21 +790,14 @@ class _KeyValueRow extends StatelessWidget {
           ),
         ),
         if (showDivider)
-          const Divider(
-            height: 1,
-            thickness: 0.6,
-            color: Color(0xFFE2E8F0),
-          ),
+          const Divider(height: 1, thickness: 0.6, color: Color(0xFFE2E8F0)),
       ],
     );
   }
 }
 
 class _TaxGroup extends StatelessWidget {
-  const _TaxGroup({
-    required this.title,
-    required this.taxes,
-  });
+  const _TaxGroup({required this.title, required this.taxes});
 
   final String title;
   final List<ProductTax> taxes;
@@ -857,9 +829,7 @@ class _TaxGroup extends StatelessWidget {
           Wrap(
             spacing: 8,
             runSpacing: 8,
-            children: taxes
-                .map((tax) => _InfoChip(label: tax.name))
-                .toList(),
+            children: taxes.map((tax) => _InfoChip(label: tax.name)).toList(),
           ),
       ],
     );
@@ -893,10 +863,7 @@ class _InfoChip extends StatelessWidget {
 }
 
 class _VariantTile extends StatelessWidget {
-  const _VariantTile({
-    required this.variant,
-    required this.unit,
-  });
+  const _VariantTile({required this.variant, required this.unit});
 
   final ProductVariant variant;
   final String unit;

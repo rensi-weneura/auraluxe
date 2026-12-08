@@ -135,35 +135,40 @@ class _DashboardScreenState extends State<DashboardScreen> {
     }
 
     final data = _data!;
-    return RefreshIndicator(
-      color: _teal,
-      onRefresh: _loadDashboard,
-      child: SingleChildScrollView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            DashboardHeader(
-              userName: _repository.activeUserName,
-              companyName: data.companyName,
-              onRefresh: _loadDashboard,
-              onLogout: widget.onLogout,
+    return BackdropGroup(
+      child: RefreshIndicator(
+        color: _teal,
+        onRefresh: _loadDashboard,
+        child: ScrollConfiguration(
+          behavior: ScrollConfiguration.of(context).copyWith(overscroll: false),
+          child: SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                DashboardHeader(
+                  userName: _repository.activeUserName,
+                  companyName: data.companyName,
+                  onRefresh: _loadDashboard,
+                  onLogout: widget.onLogout,
+                ),
+                const SizedBox(height: 20),
+                SummaryCards(data: data),
+                const SizedBox(height: 16),
+                SalesTrendCard(
+                  salesTrend: data.salesTrend,
+                  currencySymbol: data.currencySymbol,
+                ),
+                const SizedBox(height: 20),
+                RecentOrdersList(
+                  orders: data.recentOrders,
+                  currencySymbol: data.currencySymbol,
+                  onViewAll: widget.onViewAllOrders,
+                ),
+              ],
             ),
-            const SizedBox(height: 20),
-            SummaryCards(data: data),
-            const SizedBox(height: 16),
-            SalesTrendCard(
-              salesTrend: data.salesTrend,
-              currencySymbol: data.currencySymbol,
-            ),
-            const SizedBox(height: 20),
-            RecentOrdersList(
-              orders: data.recentOrders,
-              currencySymbol: data.currencySymbol,
-              onViewAll: widget.onViewAllOrders,
-            ),
-          ],
+          ),
         ),
       ),
     );

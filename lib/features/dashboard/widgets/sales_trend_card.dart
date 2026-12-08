@@ -174,12 +174,17 @@ class _SalesTrendCardState extends State<SalesTrendCard> {
       isStrokeCapRound: true,
       dotData: FlDotData(
         show: true,
-        getDotPainter: (spot, percent, barData, index) => FlDotCirclePainter(
-          radius: points.length > 15 ? 2.5 : (points.length > 8 ? 3.5 : 4.5),
-          color: _primary,
-          strokeWidth: points.length > 15 ? 1.5 : 2,
-          strokeColor: Colors.white,
-        ),
+        getDotPainter: (spot, percent, barData, index) {
+          final bool isActive = index == activeSpotIndex;
+          final double baseRadius =
+              points.length > 15 ? 2.5 : (points.length > 8 ? 3.5 : 4.5);
+          return FlDotCirclePainter(
+            radius: isActive ? baseRadius + 2 : baseRadius,
+            color: _primary,
+            strokeWidth: isActive ? 3 : (points.length > 15 ? 1.5 : 2),
+            strokeColor: Colors.white,
+          );
+        },
       ),
       belowBarData: BarAreaData(
         show: true,
@@ -203,6 +208,15 @@ class _SalesTrendCardState extends State<SalesTrendCard> {
           minY: 0,
           maxY: maxY,
           clipData: const FlClipData.none(),
+          extraLinesData: ExtraLinesData(
+            verticalLines: [
+              VerticalLine(
+                x: activeSpotIndex.toDouble(),
+                color: _primary.withValues(alpha: 0.35),
+                strokeWidth: 2,
+              ),
+            ],
+          ),
           gridData: FlGridData(
             show: true,
             drawVerticalLine: true,

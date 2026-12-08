@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../dashboard/widgets/glass_card.dart';
+
 /// Rounded search input for filtering products by name or barcode.
 class ProductSearchBar extends StatelessWidget {
   const ProductSearchBar({
@@ -19,12 +21,9 @@ class ProductSearchBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: const Color(0xFFF1EFEA),
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: const Color(0xFFE6E1D9)),
-      ),
+    return GlassCard(
+      borderRadius: 24,
+      showShadow: false,
       child: Row(
         children: [
           Expanded(
@@ -40,7 +39,10 @@ class ProductSearchBar extends StatelessWidget {
                   color: Color(0xFF66737D),
                   size: 20,
                 ),
+                filled: false,
                 border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
                 contentPadding: EdgeInsets.symmetric(
                   horizontal: 16,
                   vertical: 13,

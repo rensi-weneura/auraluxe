@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../dashboard/widgets/glass_card.dart';
 import '../models/sales_order_models.dart';
 import '../theme/sales_order_theme.dart';
 import 'order_status_badge.dart';
@@ -32,20 +33,19 @@ class SalesOrderCard extends StatelessWidget {
 
     final bool isConfirmed = order.status == SalesOrderStatus.confirmed;
 
-    return Material(
-      color: SalesOrderTheme.cardWhite,
-      borderRadius: BorderRadius.circular(SalesOrderTheme.cardRadius),
-      child: InkWell(
-        key: Key('sales_order_card_${order.id}'),
-        onTap: isConfirmed ? null : onEdit,
+    return GlassCard(
+      borderRadius: SalesOrderTheme.cardRadius,
+      showShadow: false,
+      child: Material(
+        color: Colors.transparent,
         borderRadius: BorderRadius.circular(SalesOrderTheme.cardRadius),
-        child: Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(SalesOrderTheme.cardRadius),
-            border: Border.all(color: SalesOrderTheme.borderSubtle),
-          ),
-          child: Column(
+        child: InkWell(
+          key: Key('sales_order_card_${order.id}'),
+          onTap: isConfirmed ? null : onEdit,
+          borderRadius: BorderRadius.circular(SalesOrderTheme.cardRadius),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
@@ -209,6 +209,7 @@ class SalesOrderCard extends StatelessWidget {
               ),
             ],
           ),
+        ),
         ),
       ),
     );

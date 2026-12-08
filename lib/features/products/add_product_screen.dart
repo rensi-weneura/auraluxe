@@ -31,6 +31,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _priceController = TextEditingController();
   final TextEditingController _barcodeController = TextEditingController();
+  final TextEditingController _categoryController = TextEditingController();
 
   late final ProductsRepository _repository;
 
@@ -62,6 +63,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
     _nameController.dispose();
     _priceController.dispose();
     _barcodeController.dispose();
+    _categoryController.dispose();
     super.dispose();
   }
 
@@ -92,6 +94,9 @@ class _AddProductScreenState extends State<AddProductScreen> {
       setState(() {
         _categories = fetched;
         _selectedCategory = preselected;
+        if (preselected != null) {
+          _categoryController.text = _categoryLabel(preselected);
+        }
         _isLoadingCategories = false;
       });
     } on ApiException catch (error) {
@@ -448,44 +453,109 @@ class _AddProductScreenState extends State<AddProductScreen> {
       );
     }
 
-    return DropdownButtonFormField<ProductCategory>(
+    return FormField<ProductCategory>(
+      key: ValueKey<int?>(_selectedCategory?.id),
       initialValue: _selectedCategory,
-      isExpanded: true,
-      decoration: _fieldDecoration(
-        hintText: 'Select category',
-        prefixIcon: const Icon(
-          Icons.category_outlined,
-          color: _mutedText,
-          size: 20,
-        ),
-      ),
-      icon: const Icon(Icons.keyboard_arrow_down_rounded, color: _mutedText),
-      items: _categories.map((category) {
-        final label = (category.completeName != null &&
-                category.completeName!.trim().isNotEmpty)
-            ? category.completeName!
-            : category.name;
-        return DropdownMenuItem<ProductCategory>(
-          value: category,
-          child: Text(
-            label,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 14, color: _darkText),
-          ),
-        );
-      }).toList(),
-      onChanged: (value) {
-        setState(() {
-          _selectedCategory = value;
-        });
-      },
-      validator: (value) {
-        if (value == null) {
+      validator: (_) {
+        if (_selectedCategory == null) {
           return 'Please select a category';
         }
         return null;
       },
+      builder: (FormFieldState<ProductCategory> field) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            DropdownMenu<ProductCategory>(
+              controller: _categoryController,
+              initialSelection: _selectedCategory,
+              expandedInsets: EdgeInsets.zero,
+              menuHeight: 280,
+              enableFilter: true,
+              enableSearch: true,
+              requestFocusOnTap: true,
+              hintText: 'Select category',
+              leadingIcon: const Icon(
+                Icons.category_outlined,
+                color: _mutedText,
+                size: 20,
+              ),
+              trailingIcon: const Icon(
+                Icons.keyboard_arrow_down_rounded,
+                color: _mutedText,
+              ),
+              textStyle: const TextStyle(fontSize: 14, color: _darkText),
+              inputDecorationTheme: InputDecorationTheme(
+                filled: true,
+                fillColor: Colors.white,
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 14,
+                ),
+                hintStyle: const TextStyle(color: _mutedText, fontSize: 14),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: BorderSide(
+                    color: field.hasError ? Colors.redAccent : _borderColor,
+                  ),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: BorderSide(
+                    color: field.hasError ? Colors.redAccent : _primary,
+                    width: 1.5,
+                  ),
+                ),
+              ),
+              menuStyle: MenuStyle(
+                backgroundColor: const WidgetStatePropertyAll<Color>(
+                  Colors.white,
+                ),
+                shape: WidgetStatePropertyAll<RoundedRectangleBorder>(
+                  RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    side: const BorderSide(color: _borderColor),
+                  ),
+                ),
+              ),
+              dropdownMenuEntries: _categories.map((category) {
+                return DropdownMenuEntry<ProductCategory>(
+                  value: category,
+                  label: _categoryLabel(category),
+                );
+              }).toList(),
+              onSelected: (ProductCategory? value) {
+                FocusScope.of(context).unfocus();
+                setState(() {
+                  _selectedCategory = value;
+                });
+                field.didChange(value);
+              },
+            ),
+            if (field.hasError) ...[
+              const SizedBox(height: 6),
+              Padding(
+                padding: const EdgeInsets.only(left: 12),
+                child: Text(
+                  field.errorText!,
+                  style: const TextStyle(
+                    color: Colors.redAccent,
+                    fontSize: 12,
+                  ),
+                ),
+              ),
+            ],
+          ],
+        );
+      },
     );
+  }
+
+  static String _categoryLabel(ProductCategory category) {
+    return (category.completeName != null &&
+            category.completeName!.trim().isNotEmpty)
+        ? category.completeName!
+        : category.name;
   }
 }
 

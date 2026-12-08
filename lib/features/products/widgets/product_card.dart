@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../dashboard/widgets/glass_card.dart';
 import '../models/product_models.dart';
 
 /// Card displaying a single product's thumbnail, name, price, and stock status.
@@ -37,19 +38,9 @@ class ProductCard extends StatelessWidget {
         ? 'In Stock'
         : (availableStockQty >= 1 ? 'Low Stock' : 'Out of Stock');
 
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFF0ECE6)),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x08000000),
-            blurRadius: 10,
-            offset: Offset(0, 3),
-          ),
-        ],
-      ),
+    return GlassCard(
+      borderRadius: 16,
+      showShadow: false,
       child: Material(
         color: Colors.transparent,
         borderRadius: BorderRadius.circular(16),

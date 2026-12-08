@@ -65,10 +65,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
   }
 
   Future<void> _loadInitialData() async {
-    await Future.wait([
-      _loadCategories(),
-      _loadProducts(showLoader: true),
-    ]);
+    await Future.wait([_loadCategories(), _loadProducts(showLoader: true)]);
   }
 
   Future<void> _loadCategories() async {
@@ -234,10 +231,8 @@ class _ProductsScreenState extends State<ProductsScreen> {
     if (!widget.isAdmin) return;
     final bool? updated = await Navigator.of(context).push<bool>(
       MaterialPageRoute<bool>(
-        builder: (_) => AddProductScreen(
-          repository: _repository,
-          existingProduct: product,
-        ),
+        builder: (_) =>
+            AddProductScreen(repository: _repository, existingProduct: product),
       ),
     );
     if (updated == true && mounted) {
@@ -265,55 +260,49 @@ class _ProductsScreenState extends State<ProductsScreen> {
           : null,
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  const Expanded(
-                    child: Text(
-                      'Products',
-                      style: TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w700,
-                        color: _darkText,
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const Expanded(
+                      child: Text(
+                        'Products',
+                        style: TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.w700,
+                          color: _darkText,
+                        ),
                       ),
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              ProductSearchBar(
-                onChanged: _onSearchChanged,
-              ),
-              const SizedBox(height: 12),
-              CategoryChips(
-                categories: _categoryChipLabels,
-                selectedCategory: _selectedCategory,
-                onSelected: _onCategorySelected,
-              ),
-              const SizedBox(height: 10),
-              _DisplayFilterChip(
-                isSelected: _onlyOnDisplay,
-                onTap: _toggleDisplayFilter,
-              ),
-              const SizedBox(height: 14),
-              Expanded(
-                child: _buildBody(),
-              ),
-            ],
+                  ],
+                ),
+                const SizedBox(height: 16),
+                ProductSearchBar(onChanged: _onSearchChanged),
+                const SizedBox(height: 12),
+                CategoryChips(
+                  categories: _categoryChipLabels,
+                  selectedCategory: _selectedCategory,
+                  onSelected: _onCategorySelected,
+                ),
+                const SizedBox(height: 10),
+                _DisplayFilterChip(
+                  isSelected: _onlyOnDisplay,
+                  onTap: _toggleDisplayFilter,
+                ),
+                const SizedBox(height: 14),
+                Expanded(child: _buildBody()),
+              ],
+            ),
           ),
         ),
-      ),
     );
   }
 
   Widget _buildBody() {
     if (_isLoading) {
-      return const Center(
-        child: CircularProgressIndicator(color: _teal),
-      );
+      return const Center(child: CircularProgressIndicator(color: _teal));
     }
 
     if (_errorMessage != null) {
@@ -323,11 +312,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(
-                Icons.cloud_off_rounded,
-                size: 48,
-                color: _mutedText,
-              ),
+              const Icon(Icons.cloud_off_rounded, size: 48, color: _mutedText),
               const SizedBox(height: 12),
               Text(
                 _errorMessage!,
@@ -372,10 +357,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                     _onlyOnDisplay
                         ? 'No display products found'
                         : 'No products found',
-                    style: const TextStyle(
-                      fontSize: 14,
-                      color: _mutedText,
-                    ),
+                    style: const TextStyle(fontSize: 14, color: _mutedText),
                   ),
                   if (_onlyOnDisplay) ...[
                     const SizedBox(height: 8),
@@ -425,7 +407,9 @@ class _ProductsScreenState extends State<ProductsScreen> {
           final product = _products[index];
           return ProductCard(
             product: product,
-            onEdit: widget.isAdmin ? () => _openEditProductScreen(product) : null,
+            onEdit: widget.isAdmin
+                ? () => _openEditProductScreen(product)
+                : null,
             onTap: () async {
               await Navigator.of(context).push(
                 MaterialPageRoute<void>(
@@ -448,10 +432,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
 }
 
 class _DisplayFilterChip extends StatelessWidget {
-  const _DisplayFilterChip({
-    required this.isSelected,
-    required this.onTap,
-  });
+  const _DisplayFilterChip({required this.isSelected, required this.onTap});
 
   final bool isSelected;
   final VoidCallback onTap;
@@ -497,11 +478,7 @@ class _DisplayFilterChip extends StatelessWidget {
               ),
               if (isSelected) ...[
                 const SizedBox(width: 6),
-                const Icon(
-                  Icons.close_rounded,
-                  size: 16,
-                  color: _mutedText,
-                ),
+                const Icon(Icons.close_rounded, size: 16, color: _mutedText),
               ],
             ],
           ),

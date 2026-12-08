@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/dashboard_models.dart';
+import 'glass_card.dart';
 
 /// Section displaying recent sales orders as individual cards.
 class RecentOrdersList extends StatelessWidget {
@@ -66,27 +67,18 @@ class RecentOrdersList extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         if (orders.isEmpty)
-          Container(
-            width: double.infinity,
+          GlassCard(
+            borderRadius: 16,
             padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: const Color(0xFFF0ECE6)),
-              boxShadow: const [
-                BoxShadow(
-                  color: Color(0x08000000),
-                  blurRadius: 8,
-                  offset: Offset(0, 2),
-                ),
-              ],
-            ),
-            child: const Center(
-              child: Text(
-                'No recent orders found.',
-                style: TextStyle(
-                  fontSize: 13,
-                  color: _mutedText,
+            child: const SizedBox(
+              width: double.infinity,
+              child: Center(
+                child: Text(
+                  'No recent orders found.',
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: _mutedText,
+                  ),
                 ),
               ),
             ),
@@ -121,20 +113,9 @@ class _RecentOrderCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return GlassCard(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFF0ECE6)),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x08000000),
-            blurRadius: 8,
-            offset: Offset(0, 2),
-          ),
-        ],
-      ),
+      borderRadius: 14,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [

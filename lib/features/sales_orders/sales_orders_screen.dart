@@ -498,7 +498,7 @@ class _SalesOrdersScreenState extends State<SalesOrdersScreen> {
           Container(
             decoration: BoxDecoration(
               color: SalesOrderTheme.cardWhite,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(24),
               border: Border.all(color: SalesOrderTheme.borderSubtle),
             ),
             child: TextField(
@@ -535,10 +535,13 @@ class _SalesOrdersScreenState extends State<SalesOrdersScreen> {
                         ),
                       )
                     : null,
+                filled: false,
                 border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
                 contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 14,
+                  horizontal: 16,
+                  vertical: 13,
                 ),
               ),
             ),
@@ -659,9 +662,7 @@ class _SalesOrdersScreenState extends State<SalesOrdersScreen> {
                   fontWeight: FontWeight.w400,
                 ),
                 enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(
-                    SalesOrderTheme.fieldRadius,
-                  ),
+                  borderRadius: BorderRadius.circular(24),
                   borderSide: BorderSide(
                     color: _selectedCreatorId != null
                         ? SalesOrderTheme.primaryTeal
@@ -669,9 +670,7 @@ class _SalesOrdersScreenState extends State<SalesOrdersScreen> {
                   ),
                 ),
                 focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(
-                    SalesOrderTheme.fieldRadius,
-                  ),
+                  borderRadius: BorderRadius.circular(24),
                   borderSide: const BorderSide(
                     color: SalesOrderTheme.primaryTeal,
                     width: 1.4,
