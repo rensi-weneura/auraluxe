@@ -23,9 +23,9 @@ class DashboardHeader extends StatelessWidget {
     final displayName = (userName != null && userName!.trim().isNotEmpty)
         ? userName!.trim()
         : 'Rensi';
-    final subtitle = (companyName != null && companyName!.trim().isNotEmpty)
-        ? companyName!.trim()
-        : 'My Company';
+    // final subtitle = (companyName != null && companyName!.trim().isNotEmpty)
+    //     ? companyName!.trim()
+    //     : 'My Company';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -52,17 +52,18 @@ class DashboardHeader extends StatelessWidget {
                       height: 1.15,
                     ),
                   ),
-                  const SizedBox(height: 2),
-                  Text(
-                    subtitle,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w400,
-                      color: _mutedText,
-                    ),
-                  ),
+
+                  // const SizedBox(height: 2),
+                  // Text(
+                  //   subtitle,
+                  //   maxLines: 1,
+                  //   overflow: TextOverflow.ellipsis,
+                  //   style: const TextStyle(
+                  //     fontSize: 12,
+                  //     fontWeight: FontWeight.w400,
+                  //     color: _mutedText,
+                  //   ),
+                  // ),
                 ],
               ),
             ),
@@ -75,15 +76,6 @@ class DashboardHeader extends StatelessWidget {
             fontSize: 19,
             fontWeight: FontWeight.w700,
             color: _darkText,
-          ),
-        ),
-        const SizedBox(height: 4),
-        const Text(
-          "Here's your business overview",
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w400,
-            color: _mutedText,
           ),
         ),
       ],

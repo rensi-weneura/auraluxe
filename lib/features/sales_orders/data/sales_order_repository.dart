@@ -291,7 +291,7 @@ class OdooSalesOrderRepository implements SalesOrderRepository {
     }
 
     final dynamic data = await _apiClient.post(
-      ApiEndpoints.orders,
+      ApiEndpoints.createOrder,
       body: <String, dynamic>{
         'partner_id': customer.id,
         'date_order': SalesOrderFormatters.formatOdooDateTime(orderDate),

@@ -84,7 +84,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         height: double.infinity,
         decoration: const BoxDecoration(
           image: DecorationImage(
-            image: AssetImage('assets/images/dashboard_bg.jpg'),
+            image: AssetImage('assets/images/dashboard_bg.png'),
             fit: BoxFit.cover,
           ),
         ),
@@ -153,7 +153,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
             const SizedBox(height: 20),
             SummaryCards(data: data),
             const SizedBox(height: 16),
-            const SalesTrendCard(),
+            SalesTrendCard(
+              salesTrend: data.salesTrend,
+              currencySymbol: data.currencySymbol,
+            ),
             const SizedBox(height: 20),
             RecentOrdersList(
               orders: data.recentOrders,

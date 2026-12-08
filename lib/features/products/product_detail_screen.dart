@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/network/api_exceptions.dart';
+import 'add_product_screen.dart';
 import 'data/products_repository.dart';
 import 'models/product_models.dart';
 import 'widgets/transfer_display_sheet.dart';
@@ -14,10 +15,12 @@ class ProductDetailScreen extends StatefulWidget {
     super.key,
     required this.product,
     this.repository,
+    this.isAdmin = false,
   });
 
   final Product product;
   final ProductsRepository? repository;
+  final bool isAdmin;
 
   @override
   State<ProductDetailScreen> createState() => _ProductDetailScreenState();
@@ -181,6 +184,22 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     }
   }
 
+  Future<void> _openEditProduct() async {
+    if (!widget.isAdmin) return;
+    final Product target = _detail ?? widget.product;
+    final bool? updated = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
+        builder: (_) => AddProductScreen(
+          repository: _repository,
+          existingProduct: target,
+        ),
+      ),
+    );
+    if (updated == true && mounted) {
+      await _loadDetail(showFullLoader: false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -197,6 +216,14 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
             color: _darkText,
           ),
         ),
+        actions: [
+          if (widget.isAdmin && !_isLoading)
+            IconButton(
+              onPressed: _openEditProduct,
+              tooltip: 'Edit Product',
+              icon: const Icon(Icons.edit_outlined, color: _teal),
+            ),
+        ],
       ),
       body: _buildBody(),
     );

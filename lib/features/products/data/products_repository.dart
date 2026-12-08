@@ -153,4 +153,52 @@ class ProductsRepository {
     );
     return DisplaySaveResult.fromJson(ApiJson.asMap(data));
   }
+
+  Future<Product> createProduct({
+    required String name,
+    required double listPrice,
+    required int categId,
+    String? barcode,
+  }) async {
+    await _ensureAuthenticated();
+
+    final Map<String, dynamic> body = <String, dynamic>{
+      'name': name.trim(),
+      'list_price': listPrice,
+      'categ_id': categId,
+    };
+    final String trimmedBarcode = barcode?.trim() ?? '';
+    if (trimmedBarcode.isNotEmpty) {
+      body['barcode'] = trimmedBarcode;
+    }
+
+    final dynamic data = await _apiClient.post(
+      ApiEndpoints.products,
+      body: body,
+    );
+    return Product.fromJson(ApiJson.asMap(data));
+  }
+
+  Future<Product> updateProduct({
+    required int productId,
+    required String name,
+    required double listPrice,
+    required int categId,
+    String? barcode,
+  }) async {
+    await _ensureAuthenticated();
+
+    final Map<String, dynamic> body = <String, dynamic>{
+      'name': name.trim(),
+      'list_price': listPrice,
+      'categ_id': categId,
+      'barcode': barcode?.trim() ?? '',
+    };
+
+    final dynamic data = await _apiClient.put(
+      ApiEndpoints.productUpdate(productId),
+      body: body,
+    );
+    return Product.fromJson(ApiJson.asMap(data));
+  }
 }

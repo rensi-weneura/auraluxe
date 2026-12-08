@@ -8,10 +8,12 @@ class DashboardData {
     required this.toInvoiceCount,
     required this.winRate,
     required this.overdueActivitiesCount,
+    required this.totalProductsCount,
     required this.currencySymbol,
     required this.companyName,
     required this.recentOrders,
     required this.topProducts,
+    required this.salesTrend,
   });
 
   factory DashboardData.fromJson(Map<String, dynamic> json) {
@@ -23,6 +25,7 @@ class DashboardData {
       toInvoiceCount: _parseInt(json['to_invoice_count']),
       winRate: _parseDouble(json['win_rate']),
       overdueActivitiesCount: _parseInt(json['overdue_activities_count']),
+      totalProductsCount: _parseInt(json['total_products_count']),
       currencySymbol: _parseString(json['currency_symbol'], fallback: '₹'),
       companyName: _parseString(json['company_name']),
       recentOrders: _parseList(json['recent_orders'])
@@ -31,6 +34,7 @@ class DashboardData {
       topProducts: _parseList(json['top_products'])
           .map(DashboardTopProduct.fromJson)
           .toList(),
+      salesTrend: _parseSalesTrend(json['sales_trend']),
     );
   }
 
@@ -41,10 +45,12 @@ class DashboardData {
   final int toInvoiceCount;
   final double winRate;
   final int overdueActivitiesCount;
+  final int totalProductsCount;
   final String currencySymbol;
   final String companyName;
   final List<DashboardRecentOrder> recentOrders;
   final List<DashboardTopProduct> topProducts;
+  final Map<String, List<SalesTrendPoint>> salesTrend;
 }
 
 /// Recent order item returned inside [DashboardData.recentOrders].
@@ -101,6 +107,30 @@ class DashboardTopProduct {
   final double totalRevenue;
 }
 
+/// Single time-series data point returned inside [DashboardData.salesTrend].
+class SalesTrendPoint {
+  const SalesTrendPoint({
+    required this.label,
+    required this.date,
+    required this.amount,
+    required this.count,
+  });
+
+  factory SalesTrendPoint.fromJson(Map<String, dynamic> json) {
+    return SalesTrendPoint(
+      label: _parseString(json['label']),
+      date: _parseString(json['date']),
+      amount: _parseDouble(json['amount']),
+      count: _parseInt(json['count']),
+    );
+  }
+
+  final String label;
+  final String date;
+  final double amount;
+  final int count;
+}
+
 int _parseInt(dynamic value, {int fallback = 0}) {
   if (value is int) return value;
   if (value is num) return value.toInt();
@@ -127,4 +157,17 @@ List<Map<String, dynamic>> _parseList(dynamic value) {
       .whereType<Map<dynamic, dynamic>>()
       .map((item) => Map<String, dynamic>.from(item))
       .toList();
+}
+
+Map<String, List<SalesTrendPoint>> _parseSalesTrend(dynamic value) {
+  if (value is! Map) return const <String, List<SalesTrendPoint>>{};
+  final result = <String, List<SalesTrendPoint>>{};
+  for (final entry in value.entries) {
+    final key = entry.key.toString().trim();
+    if (key.isEmpty) continue;
+    result[key] = _parseList(entry.value)
+        .map(SalesTrendPoint.fromJson)
+        .toList();
+  }
+  return result;
 }

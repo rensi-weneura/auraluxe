@@ -17,6 +17,7 @@ class ApiEndpoints {
 
   // Sales Orders
   static const String orders = '/api/sales/orders/all';
+  static const String createOrder = '/api/sales/orders';
   static String orderDetail(int orderId) => '/api/sales/orders/$orderId';
   static String orderUpdate(int orderId) => '/api/sales/orders/$orderId/update';
   static String orderCancel(int orderId) => '/api/sales/orders/$orderId/cancel';

@@ -17,26 +17,25 @@ class SummaryCards extends StatelessWidget {
   static const Color _sageIcon = Color(0xFF566E44);
   static const Color _amberBg = Color(0xFFFDF0DD);
   static const Color _amberIcon = Color(0xFFC98427);
-  static const Color _dangerText = Color(0xFFB91C1C);
 
   @override
   Widget build(BuildContext context) {
     final items = <_SummaryCardItem>[
-      const _SummaryCardItem(
+      _SummaryCardItem(
         label: 'Total\nProducts',
-        value: '248',
+        value: data.totalProductsCount.toString(),
         icon: Icons.inventory_2_outlined,
         iconBgColor: _sageBg,
         iconColor: _sageIcon,
         valueColor: _darkText,
       ),
-      const _SummaryCardItem(
-        label: 'Low Stock',
-        value: '18',
-        icon: Icons.warning_rounded,
+      _SummaryCardItem(
+        label: 'Sales\nOrders',
+        value: data.salesOrdersCount.toString(),
+        icon: Icons.shopping_bag_outlined,
         iconBgColor: _amberBg,
         iconColor: _amberIcon,
-        valueColor: _dangerText,
+        valueColor: _darkText,
       ),
       _SummaryCardItem(
         label: 'To Invoice',

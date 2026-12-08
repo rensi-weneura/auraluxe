@@ -11,10 +11,12 @@ class ProductCard extends StatelessWidget {
     super.key,
     required this.product,
     this.onTap,
+    this.onEdit,
   });
 
   final Product product;
   final VoidCallback? onTap;
+  final VoidCallback? onEdit;
 
   static const Color _mutedText = Color(0xFF66737D);
   static const Color _teal = Color(0xFFC68A48);
@@ -51,85 +53,114 @@ class ProductCard extends StatelessWidget {
       child: Material(
         color: Colors.transparent,
         borderRadius: BorderRadius.circular(16),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(16),
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Row(
-              children: [
-                _ProductThumbnail(imageBytes: imageBytes),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        product.name,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          height: 1.3,
-                          color: Color(0xFF202B36),
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      RichText(
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        text: TextSpan(
-                          children: [
-                            TextSpan(
-                              text: _formatIndianCurrency(
-                                product.listPrice.round(),
-                              ),
-                              style: const TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w700,
-                                color: _teal,
-                              ),
-                            ),
-                            if (unitSuffix.isNotEmpty)
-                              TextSpan(
-                                text: unitSuffix,
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w500,
-                                  color: _mutedText,
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Wrap(
-                        spacing: 6,
-                        runSpacing: 6,
+        child: Stack(
+          children: [
+            InkWell(
+              onTap: onTap,
+              borderRadius: BorderRadius.circular(16),
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Row(
+                  children: [
+                    _ProductThumbnail(imageBytes: imageBytes),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          _StockPill(
-                            status: stockStatus,
-                            qty: availableStockQty,
-                          ),
-                          if (product.isDisplay || displayQty > 0)
-                            _DisplayPill(
-                              qty: displayQty,
+                          Padding(
+                            padding: EdgeInsets.only(
+                              right: onEdit != null ? 24 : 0,
                             ),
+                            child: Text(
+                              product.name,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                                height: 1.3,
+                                color: Color(0xFF202B36),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          RichText(
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            text: TextSpan(
+                              children: [
+                                TextSpan(
+                                  text: _formatIndianCurrency(
+                                    product.listPrice.round(),
+                                  ),
+                                  style: const TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w700,
+                                    color: _teal,
+                                  ),
+                                ),
+                                if (unitSuffix.isNotEmpty)
+                                  TextSpan(
+                                    text: unitSuffix,
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w500,
+                                      color: _mutedText,
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Wrap(
+                            spacing: 6,
+                            runSpacing: 6,
+                            children: [
+                              _StockPill(
+                                status: stockStatus,
+                                qty: availableStockQty,
+                              ),
+                              if (product.isDisplay || displayQty > 0)
+                                _DisplayPill(
+                                  qty: displayQty,
+                                ),
+                            ],
+                          ),
                         ],
                       ),
-                    ],
+                    ),
+                    const SizedBox(width: 4),
+                    const Icon(
+                      Icons.chevron_right_rounded,
+                      color: Color(0xFFCBD5E1),
+                      size: 20,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            if (onEdit != null)
+              Positioned(
+                top: 4,
+                right: 4,
+                child: IconButton(
+                  onPressed: onEdit,
+                  tooltip: 'Edit Product',
+                  visualDensity: VisualDensity.compact,
+                  constraints: const BoxConstraints(
+                    minWidth: 32,
+                    minHeight: 32,
+                  ),
+                  padding: EdgeInsets.zero,
+                  icon: const Icon(
+                    Icons.edit_outlined,
+                    color: _teal,
+                    size: 18,
                   ),
                 ),
-                const SizedBox(width: 4),
-                const Icon(
-                  Icons.chevron_right_rounded,
-                  color: Color(0xFFCBD5E1),
-                  size: 20,
-                ),
-              ],
-            ),
-          ),
+              ),
+          ],
         ),
       ),
     );

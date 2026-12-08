@@ -135,6 +135,7 @@ class _MainShellState extends State<MainShell> {
       ),
       ProductsScreen(
         repository: _productsRepository,
+        isAdmin: _showDashboard,
         onLogout: _handleLogout,
       ),
       ProfileScreen(

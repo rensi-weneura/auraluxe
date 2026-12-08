@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/network/api_exceptions.dart';
+import 'add_product_screen.dart';
 import 'data/products_repository.dart';
 import 'models/product_models.dart';
 import 'product_detail_screen.dart';
@@ -15,10 +16,12 @@ class ProductsScreen extends StatefulWidget {
   const ProductsScreen({
     super.key,
     this.repository,
+    this.isAdmin = false,
     this.onLogout,
   });
 
   final ProductsRepository? repository;
+  final bool isAdmin;
   final VoidCallback? onLogout;
 
   @override
@@ -31,6 +34,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
   static const Color _mutedText = Color(0xFF66737D);
   static const Color _teal = Color(0xFFC68A48);
   static const String _allCategoryLabel = 'All';
+  static const int _pageSize = 20;
 
   late final ProductsRepository _repository;
   Timer? _searchDebounce;
@@ -40,7 +44,9 @@ class _ProductsScreenState extends State<ProductsScreen> {
   bool _onlyOnDisplay = false;
   List<ProductCategory> _categories = const <ProductCategory>[];
   List<Product> _allProducts = const <Product>[];
+  List<Product> _filteredProducts = const <Product>[];
   List<Product> _products = const <Product>[];
+  int _visibleCount = _pageSize;
   bool _isLoading = true;
   String? _errorMessage;
   int _requestId = 0;
@@ -144,8 +150,10 @@ class _ProductsScreenState extends State<ProductsScreen> {
 
       final source = _allProducts.isNotEmpty ? _allProducts : page.products;
 
+      final filtered = _filterLocally(source, query, categId, _onlyOnDisplay);
       setState(() {
-        _products = _filterLocally(source, query, categId, _onlyOnDisplay);
+        _filteredProducts = filtered;
+        _products = filtered.take(_visibleCount).toList();
         _isLoading = false;
         _errorMessage = null;
       });
@@ -166,6 +174,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
 
   void _onSearchChanged(String value) {
     _searchQuery = value;
+    _visibleCount = _pageSize;
     _searchDebounce?.cancel();
     _searchDebounce = Timer(const Duration(milliseconds: 300), () {
       _loadProducts();
@@ -176,6 +185,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
     if (_selectedCategory == category) return;
     setState(() {
       _selectedCategory = category;
+      _visibleCount = _pageSize;
     });
     _loadProducts(showLoader: true);
   }
@@ -184,13 +194,16 @@ class _ProductsScreenState extends State<ProductsScreen> {
     final nextValue = !_onlyOnDisplay;
     setState(() {
       _onlyOnDisplay = nextValue;
+      _visibleCount = _pageSize;
       if (_allProducts.isNotEmpty) {
-        _products = _filterLocally(
+        final filtered = _filterLocally(
           _allProducts,
           _searchQuery.trim(),
           _selectedCategoryId,
           nextValue,
         );
+        _filteredProducts = filtered;
+        _products = filtered.take(_visibleCount).toList();
       }
     });
     if (_allProducts.isEmpty) {
@@ -198,10 +211,58 @@ class _ProductsScreenState extends State<ProductsScreen> {
     }
   }
 
+  void _loadMore() {
+    setState(() {
+      _visibleCount += _pageSize;
+      _products = _filteredProducts.take(_visibleCount).toList();
+    });
+  }
+
+  Future<void> _openAddProductScreen() async {
+    if (!widget.isAdmin) return;
+    final bool? created = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
+        builder: (_) => AddProductScreen(repository: _repository),
+      ),
+    );
+    if (created == true && mounted) {
+      await _loadProducts(showLoader: true);
+    }
+  }
+
+  Future<void> _openEditProductScreen(Product product) async {
+    if (!widget.isAdmin) return;
+    final bool? updated = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
+        builder: (_) => AddProductScreen(
+          repository: _repository,
+          existingProduct: product,
+        ),
+      ),
+    );
+    if (updated == true && mounted) {
+      _allProducts = <Product>[];
+      await _loadProducts(showLoader: true);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: _backgroundColor,
+      floatingActionButton: widget.isAdmin
+          ? FloatingActionButton(
+              key: const Key('add_product_fab'),
+              onPressed: _openAddProductScreen,
+              backgroundColor: _teal,
+              foregroundColor: Colors.white,
+              tooltip: 'Add Product',
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: const Icon(Icons.add),
+            )
+          : null,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
@@ -225,8 +286,6 @@ class _ProductsScreenState extends State<ProductsScreen> {
               const SizedBox(height: 16),
               ProductSearchBar(
                 onChanged: _onSearchChanged,
-                isFilterActive: _onlyOnDisplay,
-                onFilterTap: _toggleDisplayFilter,
               ),
               const SizedBox(height: 12),
               CategoryChips(
@@ -334,22 +393,47 @@ class _ProductsScreenState extends State<ProductsScreen> {
       );
     }
 
+    final bool hasMore = _products.length < _filteredProducts.length;
+
     return RefreshIndicator(
       color: _teal,
       onRefresh: () => _loadProducts(),
       child: ListView.separated(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.only(bottom: 16),
-        itemCount: _products.length,
+        itemCount: _products.length + (hasMore ? 1 : 0),
         separatorBuilder: (_, _) => const SizedBox(height: 12),
         itemBuilder: (context, index) {
+          if (index == _products.length) {
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: OutlinedButton(
+                  onPressed: _loadMore,
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: _teal,
+                    side: const BorderSide(color: _teal),
+                  ),
+                  child: Text(
+                    'Load More (${_products.length}/${_filteredProducts.length})',
+                  ),
+                ),
+              ),
+            );
+          }
+
           final product = _products[index];
           return ProductCard(
             product: product,
+            onEdit: widget.isAdmin ? () => _openEditProductScreen(product) : null,
             onTap: () async {
               await Navigator.of(context).push(
                 MaterialPageRoute<void>(
-                  builder: (_) => ProductDetailScreen(product: product),
+                  builder: (_) => ProductDetailScreen(
+                    product: product,
+                    repository: _repository,
+                    isAdmin: widget.isAdmin,
+                  ),
                 ),
               );
               if (!mounted) return;
