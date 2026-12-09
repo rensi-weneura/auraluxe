@@ -190,10 +190,27 @@ class _CustomerPickerDialogState extends State<_CustomerPickerDialog> {
     }
   }
 
+  static final RegExp _phoneQueryPattern = RegExp(r'^[+\d\s\-()]+$');
+  static final RegExp _nonDigitPattern = RegExp(r'\D');
+
+  bool _isShortPhoneQuery(String query) {
+    final String trimmed = query.trim();
+    if (trimmed.isEmpty || !_phoneQueryPattern.hasMatch(trimmed)) {
+      return false;
+    }
+    final int digitCount = trimmed.replaceAll(_nonDigitPattern, '').length;
+    return digitCount > 0 && digitCount < 5;
+  }
+
   void _onQueryChanged(String value) {
+    final String trimmed = value.trim();
     _debounce?.cancel();
+    if (_isShortPhoneQuery(trimmed)) {
+      setState(() {});
+      return;
+    }
     _debounce = Timer(const Duration(milliseconds: 300), () {
-      _performSearch(value.trim());
+      _performSearch(trimmed);
     });
     setState(() {});
   }
@@ -252,7 +269,7 @@ class _CustomerPickerDialogState extends State<_CustomerPickerDialog> {
                 ),
                 decoration: SalesOrderTheme.inputDecoration(
                   labelText: 'Search customers',
-                  hintText: 'Type customer name...',
+                  hintText: 'Type customer name or mobile...',
                   prefixIcon: Icons.search,
                   suffixIcon: _searchController.text.isNotEmpty
                       ? IconButton(
@@ -330,6 +347,20 @@ class _CustomerPickerDialogState extends State<_CustomerPickerDialog> {
   }
 
   Widget _buildCustomerList() {
+    if (_isShortPhoneQuery(_searchController.text)) {
+      return const Padding(
+        padding: EdgeInsets.all(24),
+        child: Text(
+          'Enter at least 5 digits to search by mobile number.',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            color: SalesOrderTheme.textMuted,
+            fontSize: 13.5,
+          ),
+        ),
+      );
+    }
+
     if (_isLoading) {
       return const Padding(
         padding: EdgeInsets.all(28),

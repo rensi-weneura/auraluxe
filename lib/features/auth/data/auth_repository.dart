@@ -62,6 +62,9 @@ class AuthRepository implements AuthService {
         ApiEndpoints.login,
         requireAuth: false,
         overrideDatabase: database,
+        queryParameters: <String, String>{
+          if (database.isNotEmpty) 'db': database,
+        },
         body: <String, dynamic>{
           'login': username,
           'password': credentials.password,

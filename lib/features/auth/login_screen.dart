@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/network/api_client.dart';
-import '../../core/network/api_endpoints.dart';
 import '../../core/storage/secure_storage_service.dart';
 import 'data/auth_repository.dart';
 import 'models/auth_models.dart';
@@ -13,8 +12,8 @@ class LoginScreen extends StatefulWidget {
     super.key,
     this.authService,
     this.onLoginSuccess,
-    this.initialServerUrl = ApiEndpoints.defaultBaseUrl,
-    this.initialDatabase = ApiEndpoints.defaultDatabase,
+    this.initialServerUrl = '',
+    this.initialDatabase = '',
     this.initialErrorMessage,
   });
 
@@ -267,7 +266,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                       ),
                                       decoration: AuthTheme.inputDecoration(
                                         labelText: 'Server URL',
-                                        hintText: ApiEndpoints.defaultBaseUrl,
+                                        hintText: 'https://yourservername.com',
                                         prefixIcon: Icons.dns_outlined,
                                       ),
                                       validator: _validateServerUrl,
@@ -284,7 +283,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                       ),
                                       decoration: AuthTheme.inputDecoration(
                                         labelText: 'Database',
-                                        hintText: ApiEndpoints.defaultDatabase,
+                                        hintText: 'Your database name',
                                         prefixIcon: Icons.storage_outlined,
                                         suffixIcon: databases.isNotEmpty
                                             ? PopupMenuButton<String>(

@@ -176,7 +176,7 @@ class _ProductLineBottomSheetState extends State<ProductLineBottomSheet> {
     return value.toString();
   }
 
-  void _saveLine() {
+  Future<void> _saveLine() async {
     FocusScope.of(context).unfocus();
     if (!(_formKey.currentState?.validate() ?? false)) {
       return;
@@ -184,6 +184,65 @@ class _ProductLineBottomSheetState extends State<ProductLineBottomSheet> {
     final Product? product = _selectedProduct;
     if (product == null) {
       return;
+    }
+
+    final bool usesDisplayStock =
+        (product.isDisplay || product.displayQty > 0) &&
+            (product.availableWarehouseQty <= 0 ||
+                _quantity > product.availableWarehouseQty);
+    if (usesDisplayStock) {
+      final bool? confirmed = await showDialog<bool>(
+        context: context,
+        builder: (BuildContext dialogContext) {
+          return AlertDialog(
+            backgroundColor: SalesOrderTheme.cardWhite,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
+            title: const Text(
+              'Display Stock',
+              style: TextStyle(
+                color: SalesOrderTheme.textDark,
+                fontSize: 17,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            content: const Text(
+              'Your sales order is getting this product from display stock. Do you want to create this sales order line?',
+              style: TextStyle(
+                color: SalesOrderTheme.textMuted,
+                fontSize: 14,
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(false),
+                child: const Text(
+                  'No',
+                  style: TextStyle(color: SalesOrderTheme.textMuted),
+                ),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.of(dialogContext).pop(true),
+                style: FilledButton.styleFrom(
+                  backgroundColor: SalesOrderTheme.primaryTeal,
+                  foregroundColor: SalesOrderTheme.cardWhite,
+                ),
+                child: const Text('Yes'),
+              ),
+            ],
+          );
+        },
+      );
+
+      if (!mounted) return;
+      if (confirmed == false) {
+        Navigator.of(context).pop();
+        return;
+      }
+      if (confirmed != true) {
+        return;
+      }
     }
 
     final UomOption uom = _selectedUom ??

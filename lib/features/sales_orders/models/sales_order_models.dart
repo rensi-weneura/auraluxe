@@ -49,9 +49,11 @@ class Customer {
     }
     if (email.isNotEmpty) {
       parts.add(email);
-    } else if (phone.isNotEmpty) {
-      parts.add(phone);
-    } else if (city.isNotEmpty) {
+    }
+    final String contactNumber = phone.isNotEmpty ? phone : mobile;
+    if (contactNumber.isNotEmpty) {
+      parts.add(contactNumber);
+    } else if (city.isNotEmpty && email.isEmpty) {
       parts.add(city);
     }
     return parts.join(' • ');
@@ -84,6 +86,8 @@ class Product {
     this.qtyAvailable = 0.0,
     this.virtualAvailable = 0.0,
     this.freeQty = 0.0,
+    this.isDisplay = false,
+    this.displayQty = 0.0,
     this.variantCount = 1,
     this.description = '',
     this.allowedUoms = const <UomOption>[],
@@ -126,6 +130,13 @@ class Product {
       qtyAvailable: ApiJson.asDouble(json['qty_available']),
       virtualAvailable: ApiJson.asDouble(json['virtual_available']),
       freeQty: ApiJson.asDouble(json['free_qty']),
+      isDisplay: ApiJson.asBool(json['is_display']),
+      displayQty: ApiJson.asDouble(
+        json['display_qty'] ??
+            json['display_current_qty'] ??
+            json['qty_display'] ??
+            json['display_count'],
+      ),
       variantCount: ApiJson.asInt(json['variant_count'], fallback: 1),
       description: ApiJson.asString(json['description']),
       allowedUoms: uoms,
@@ -148,7 +159,13 @@ class Product {
   final double qtyAvailable;
   final double virtualAvailable;
   final double freeQty;
+  final bool isDisplay;
+  final double displayQty;
   final int variantCount;
+
+  /// Non-display warehouse stock available for sale.
+  double get availableWarehouseQty =>
+      (qtyAvailable - displayQty).clamp(0.0, double.infinity);
   final String description;
   final List<UomOption> allowedUoms;
   final List<TaxOption> taxes;
