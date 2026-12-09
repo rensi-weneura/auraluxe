@@ -48,10 +48,23 @@ class _TransferDisplaySheetState extends State<TransferDisplaySheet> {
     _selectedVariantId = _wizard.productId > 0 ? _wizard.productId : null;
     _selectedPickingTypeId = _wizard.pickingTypeId;
     _selectedLocationId = _wizard.locationId;
-    _selectedDestLocationId = _wizard.locationDestId;
+    _selectedDestLocationId = _resolveDefaultDestLocationId(_wizard);
     _qtyController = TextEditingController(
       text: _formatQty(_wizard.quantity > 0 ? _wizard.quantity : 1.0),
     );
+  }
+
+  static int? _resolveDefaultDestLocationId(DisplayWizardData wizard) {
+    if (wizard.locationDestName.toLowerCase().contains('display') &&
+        wizard.locationDestId != null) {
+      return wizard.locationDestId;
+    }
+    for (final loc in wizard.locations) {
+      if (loc.completeName.toLowerCase().contains('display')) {
+        return loc.id;
+      }
+    }
+    return wizard.locationDestId;
   }
 
   @override
@@ -355,6 +368,7 @@ class _TransferDisplaySheetState extends State<TransferDisplaySheet> {
                   const SizedBox(height: 12),
                   if (_wizard.locations.length > 1)
                     DropdownButtonFormField<int>(
+                      key: ValueKey<int?>(_selectedDestLocationId),
                       initialValue: _wizard.locations
                               .any((loc) => loc.id == _selectedDestLocationId)
                           ? _selectedDestLocationId

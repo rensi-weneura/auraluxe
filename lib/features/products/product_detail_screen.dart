@@ -40,7 +40,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   bool _isLoading = true;
   bool _isOnDisplay = false;
   double _displayCount = 0.0;
-  double _displayBaselineQty = 0.0;
   bool _isDisplayBusy = false;
   String? _errorMessage;
 
@@ -69,13 +68,11 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
       }
       if (!mounted) return;
       final bool isOnDisplay = wizard?.isDisplay ?? detail.isDisplay;
-      final double rawDisplayQty = wizard?.displayCurrentQty ?? 0.0;
+      final double rawDisplayQty = wizard?.displayCurrentQty ?? detail.displayQty;
       setState(() {
         _detail = detail;
         _isOnDisplay = isOnDisplay;
-        _displayCount = isOnDisplay
-            ? (rawDisplayQty - _displayBaselineQty).clamp(0.0, double.infinity)
-            : 0.0;
+        _displayCount = isOnDisplay ? rawDisplayQty : 0.0;
         _isLoading = false;
       });
     } on ApiException catch (error) {
@@ -99,6 +96,23 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     if (!value) {
       setState(() => _isDisplayBusy = true);
       try {
+        final wizard = await _repository.fetchDisplayWizard(detail.id);
+        final double qtyToReturn =
+            wizard.displayCurrentQty > 0 ? wizard.displayCurrentQty : 0.0;
+        if (qtyToReturn > 0 &&
+            wizard.locationDestId != null &&
+            wizard.locationDestId! > 0 &&
+            wizard.locationId != null &&
+            wizard.locationId! > 0) {
+          await _repository.transferStockToDisplay(
+            productId: detail.id,
+            variantId: wizard.productId > 0 ? wizard.productId : null,
+            pickingTypeId: wizard.pickingTypeId,
+            locationId: wizard.locationDestId,
+            locationDestId: wizard.locationId,
+            quantity: qtyToReturn,
+          );
+        }
         final result = await _repository.deactivateDisplay(detail.id);
         if (!mounted) return;
         setState(() {
@@ -107,11 +121,18 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
           }
           _isOnDisplay = false;
           _displayCount = 0.0;
-          _displayBaselineQty = 0.0;
-          _isDisplayBusy = false;
         });
+        await _loadDetail(showFullLoader: false);
+        if (!mounted) return;
+        setState(() => _isDisplayBusy = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Display set to Inactive.')),
+          SnackBar(
+            content: Text(
+              qtyToReturn > 0
+                  ? 'Stock returned from Display to Source Location and Display set to Inactive.'
+                  : 'Display set to Inactive.',
+            ),
+          ),
         );
       } on ApiException catch (error) {
         if (!mounted) return;
@@ -132,7 +153,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     try {
       final wizard = await _repository.fetchDisplayWizard(detail.id);
       if (!mounted) return;
-      final double previousDisplayQty = wizard.displayCurrentQty;
       setState(() => _isDisplayBusy = false);
 
       final result = await showModalBottomSheet<DisplaySaveResult>(
@@ -148,15 +168,16 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
 
       if (result == null || !mounted) return;
 
-      _displayBaselineQty = previousDisplayQty;
-      if (result.product != null) {
-        setState(() {
+      setState(() {
+        _isDisplayBusy = true;
+        if (result.product != null) {
           _detail = result.product;
-          _isOnDisplay = true;
-        });
-      }
+        }
+        _isOnDisplay = true;
+      });
       await _loadDetail(showFullLoader: false);
       if (!mounted) return;
+      setState(() => _isDisplayBusy = false);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
@@ -419,8 +440,12 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                           ),
                           const _VerticalDivider(),
                           _StockStatTile(
-                            label: 'Free',
-                            value: _formatQty(detail.freeQty),
+                            label: 'Stock',
+                            value: _formatQty(
+                              (detail.qtyAvailable -
+                                      (_isOnDisplay ? _displayCount : 0.0))
+                                  .clamp(0.0, double.infinity),
+                            ),
                             unit: unitText,
                           ),
                           const _VerticalDivider(),
